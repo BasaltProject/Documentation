@@ -27,7 +27,7 @@ statically. Download the executable itself, not an archive or an installer.
 
 Two kinds of build are published:
 
-- **Releases.** A tagged release (`v<version>`) is published every Monday at 09:00 in Madrid, when something changed since the previous one. Versions look like `26.3.4`: the Minecraft version, then a counter.
+- **Releases.** A tagged release (`v<version>`) is published every Monday at 09:00 in Madrid, when something changed since the previous one. Versions look like `26.4.0`: the Minecraft version, then a counter.
 - **Nightly.** A single prerelease called `nightly` that is replaced by every push to the main branch. Its versions end in `-n<k>`. Use it to try a fix, not for a network you care about.
 
 The versioned filenames below are examples; substitute the version and architecture you downloaded. Releases carry a `SHA256SUMS` file. Verify the download before running it:
@@ -39,7 +39,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 On Linux, macOS, FreeBSD and Android, make the file executable:
 
 ```bash
-chmod +x BasaltProxy-26.3.4-Linux-x64
+chmod +x BasaltProxy-26.4.0-Linux-x64
 ```
 
 ## First start
@@ -48,9 +48,9 @@ Run the executable from the directory where you want its configuration and state
 
 ```bash
 mkdir basalt-proxy
-mv BasaltProxy-26.3.4-Linux-x64 basalt-proxy/
+mv BasaltProxy-26.4.0-Linux-x64 basalt-proxy/
 cd basalt-proxy
-./BasaltProxy-26.3.4-Linux-x64
+./BasaltProxy-26.4.0-Linux-x64
 ```
 
 On the first start the proxy generates the commented configuration files under `./config/`. Existing settings are preserved. During upgrades, missing supported options in `proxy.toml` can be appended as commented defaults rather than replacing your choices. The default `servers.toml` defines a single backend, `lobby`, at `127.0.0.1:25566`, so edit it before players join (see [Backends and routing](/docs/proxy/backends-and-routing)).
@@ -133,7 +133,7 @@ The proxy needs no runtime beyond the executable. A minimal image that downloads
 
 ```dockerfile
 FROM ubuntu:24.04
-ARG VERSION=26.3.4
+ARG VERSION=26.4.0
 ADD https://github.com/BasaltProject/Proxy/releases/download/v${VERSION}/BasaltProxy-${VERSION}-Linux-x64 /opt/basalt-proxy
 RUN chmod +x /opt/basalt-proxy
 WORKDIR /data

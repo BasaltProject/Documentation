@@ -1,6 +1,6 @@
 ---
 title: Client versions and Bedrock
-description: Which Java versions can join and how to limit them, how Bedrock Edition (1.26.60) joins the same server, and what differs for those players.
+description: Which Java versions can join and how to limit them, how Bedrock Edition (1.26.70) joins the same server, and what differs for those players.
 group: Administration
 ---
 
@@ -8,11 +8,11 @@ One server, three kinds of client: the current Java client, older Java clients, 
 
 ## Java: older clients
 
-The server speaks Minecraft 26.3 (protocol 777) natively. A client on an older version is translated at the edge of its connection: the worlds, the entities, the plugins and the tick loop never know there is more than one version. Translation is a chain of one step per neighbouring version, so a 1.21.6 client is brought up one version at a time.
+The server speaks Minecraft 26.4 (protocol 778) natively. A client on an older version is translated at the edge of its connection: the worlds, the entities, the plugins and the tick loop never know there is more than one version. Translation is a chain of one step per neighbouring version, so a 1.21.6 client is brought up one version at a time.
 
 | Release line | Protocols (versions) |
 |---|---|
-| 26.x | 777 (26.3, native), 776 (26.2), 775 (26.1 to 26.1.2) |
+| 26.x | 778 (26.4, native), 777 (26.3), 776 (26.2), 775 (26.1 to 26.1.2) |
 | 1.21.x | 774 (1.21.11), 773 (1.21.9 to 1.21.10), 772 (1.21.7 to 1.21.8), 771 (1.21.6), 770 (1.21.5), 769 (1.21.4), 768 (1.21.2 to 1.21.3), 767 (1.21 to 1.21.1) |
 | 1.20.x | 766 (1.20.5 to 1.20.6), 765 (1.20.3 to 1.20.4), 764 (1.20.2), 763 (1.20 to 1.20.1) |
 | 1.19.x | 762 (1.19.4), 761 (1.19.3), 760 (1.19.1 to 1.19.2), 759 (1.19) |
@@ -29,12 +29,12 @@ The server speaks Minecraft 26.3 (protocol 777) natively. A client on an older v
 `/version` prints the Basalt version, the Minecraft version and protocol, and the client versions the running server accepts. The start-up line says how many older versions it translates and the oldest one:
 
 ```
-Done (4.2s)! Java on TCP port 25565 (online-mode) with 49 older versions down to 1.8-1.8.9 (47), and Bedrock on UDP port 19132 (...).
+Done (4.2s)! Java on TCP port 25565 (online-mode) with 50 older versions down to 1.8-1.8.9 (47), and Bedrock on UDP port 19132 (...).
 ```
 
-Each translated login is logged: `Steve is on 1.20.3-1.20.4 (765), translated to 26.3.`
+Each translated login is logged: `Steve is on 1.20.3-1.20.4 (765), translated to 26.4.`
 
-When a block or an item exists in 26.3 but not in the client's version, the client is shown something similar instead, which is all that client can draw. With `name-substitutes` on, what stands in is also renamed to what it really is: a 26.2 block reads as `Cinnabar (26.2)` in the inventory rather than `Red Sandstone`. An item somebody named themselves keeps its name.
+When a block or an item exists in 26.4 but not in the client's version, the client is shown something similar instead, which is all that client can draw. With `name-substitutes` on, what stands in is also renamed to what it really is: a 26.2 block reads as `Cinnabar (26.2)` in the inventory rather than `Red Sandstone`. An item somebody named themselves keeps its name.
 
 ### Choosing which versions may join
 
@@ -63,7 +63,7 @@ The native version is always allowed, whatever the list says. Anything other tha
 
 | Case | Text |
 |---|---|
-| Older than every version this build knows | `Your version is too old for this server.` and `It runs Minecraft 26.3.` |
+| Older than every version this build knows | `Your version is too old for this server.` and `It runs Minecraft 26.4.` |
 | A snapshot, with `snapshots = "refuse"` | `This server does not accept snapshots.` |
 | Newer than the server, or excluded by the `backwards` list | `This server does not accept your version.` |
 
@@ -75,7 +75,7 @@ When the server runs behind Basalt Proxy, the proxy can do the translation itsel
 
 ## Bedrock Edition
 
-Phones, consoles and Windows Bedrock clients join the same worlds as Java players. The native version is Bedrock 1.26.60 (protocol 2225). It is on by default, on ports of its own.
+Phones, consoles and Windows Bedrock clients join the same worlds as Java players. The native version is Bedrock 1.26.70 (protocol 2259). It is on by default, on ports of its own.
 
 ```toml
 [network.bedrock]
@@ -95,10 +95,10 @@ future-protocols = "warn"
 | `nethernet-port` | `0` | UDP port of NetherNet's game traffic: `port` + 1 while RakNet is on, `port` when it is off |
 | `advertise-address` | `""` | The address NetherNet tells clients to send traffic to. Set the public one when the server sits behind NAT |
 | `prefix` | `"."` | Put in front of a Bedrock player's name inside the server, so a Steve from each edition is two players and not one. Set it to `""` on a server where only Bedrock players join; then two accounts with the same name are two players shown with the same name |
-| `protocols` | `"all"` | Which Bedrock protocols may join. `"all"` is every one this build speaks (`1001`, `2168`, `2169`, `2193` and `2225` today), so updating the server adds versions. A list fixes it to those, such as `protocols = [2225]` |
+| `protocols` | `"all"` | Which Bedrock protocols may join. `"all"` is every one this build speaks (`2168`, `2169`, `2193`, `2225` and `2259` today), so updating the server adds versions. A list fixes it to those, such as `protocols = [2259]` |
 | `future-protocols` | `"warn"` | A client newer than anything this server speaks. Bedrock updates itself and will not let anyone stay behind, so the day a version lands half the players are locked out until the server is updated. `warn` lets them in and says so, `accept` lets them in quietly, `refuse` turns them away with the screen that offers to update the server |
 
-A protocol you list that this build cannot speak is reported and ignored (`server.toml asks for Bedrock protocols this build cannot speak: ...`). The start-up line shows the port, the game version and the protocols in use: `Bedrock on UDP port 19132 (<game version>, protocol 1001, 2168, 2169, 2193, 2225)`.
+A protocol you list that this build cannot speak is reported and ignored (`server.toml asks for Bedrock protocols this build cannot speak: ...`). The start-up line shows the port, the game version and the protocols in use: `Bedrock on UDP port 19132 (<game version>, protocol 2168, 2169, 2193, 2225, 2259)`.
 
 If the UDP port cannot be bound the server keeps running without Bedrock and says so:
 

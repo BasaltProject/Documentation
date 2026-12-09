@@ -48,7 +48,7 @@ Put the binary in an empty directory of its own: everything the server writes go
 
 ```bash
 chmod +x BasaltServer-*
-./BasaltServer-26.3.0-Linux-x64
+./BasaltServer-26.4.0-Linux-x64
 ```
 
 The first start does not launch a server, see [the EULA](#the-eula) below.
@@ -169,7 +169,7 @@ Wants=network-online.target
 [Service]
 User=basalt
 WorkingDirectory=/srv/basalt
-ExecStart=/srv/basalt/BasaltServer-26.3.0-Linux-x64
+ExecStart=/srv/basalt/BasaltServer-26.4.0-Linux-x64
 Restart=on-failure
 RestartPreventExitStatus=2 3 4 78
 SuccessExitStatus=143
@@ -192,7 +192,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --system --create-home --home-dir /data basalt
-COPY BasaltServer-26.3.0-Linux-x64 /usr/local/bin/basalt
+COPY BasaltServer-26.4.0-Linux-x64 /usr/local/bin/basalt
 RUN chmod +x /usr/local/bin/basalt
 USER basalt
 WORKDIR /data

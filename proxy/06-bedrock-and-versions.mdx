@@ -4,7 +4,7 @@ description: Java client/backend protocol routes, translation delegation, Bedroc
 group: Configuration
 ---
 
-A proxy session has a client protocol and a backend protocol. Supporting both separately does not imply that every pair is supported. The native Java protocol is currently Minecraft 26.3 (777).
+A proxy session has a client protocol and a backend protocol. Supporting both separately does not imply that every pair is supported. The native Java protocol is currently Minecraft 26.4 (778).
 
 ## Java versions
 
@@ -18,7 +18,7 @@ A proxy session has a client protocol and a backend protocol. Supporting both se
 
 The following table describes proxy-side Java routes in this build. Delegated Basalt sessions additionally depend on the server's supported protocols and envelope negotiation. For a running instance, `GET /v1/versions` exposes its advertised protocol entries; pair acceptance still follows the routing rules above.
 
-| Protocol | Java release | Client to 26.3 backend | 26.3 client to backend |
+| Protocol | Java release | Client to 26.4 backend | 26.4 client to backend |
 |---|---|---|---|
 | `47` | 1.8-1.8.9 | Translated | Translated |
 | `107` | 1.9 | Translated | Translated |
@@ -69,6 +69,7 @@ The following table describes proxy-side Java routes in this build. Delegated Ba
 | `774` | 1.21.11 | Translated | Translated |
 | `775` | 26.1-26.1.2 | Translated | Translated |
 | `776` | 26.2 | Translated | Translated |
+| `777` | 26.3 | Translated | Translated |
 
 Same-version relay is supported for the older protocols listed in this table. Set a backend's `protocol` in `servers.toml` to its actual protocol, or use `"client"` only for a server that accepts each client's version. `"auto"` means follows-client for Basalt forwarding and current-native for other schemes, not server-version discovery.
 
@@ -110,7 +111,7 @@ nethernet-port = 0
 advertise-address = ""
 ```
 
-The bridge advertises game version `1.26.60` and recognises Bedrock protocols `1001`, `2168`, `2169`, `2193` and `2225`. Newer clients using NetherNet cannot join a RakNet-only listener. The proxy's `--version` reports its native Java version, not this Bedrock transport configuration.
+The bridge advertises game version `1.26.70` and recognises Bedrock protocols `2168`, `2169`, `2193`, `2225` and `2259`. Newer clients using NetherNet cannot join a RakNet-only listener. The proxy's `--version` reports its native Java version, not this Bedrock transport configuration.
 
 ### Ports and transports
 

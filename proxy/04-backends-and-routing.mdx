@@ -39,7 +39,7 @@ Use `[servers.<name>]`, with 1 to 256 servers per file. Names contain 1 to 64 AS
 |---|---|---|
 | `host` | `"127.0.0.1"` | Hostname, literal IPv4 or IPv6 address, without a port. DNS is resolved when connecting. |
 | `port` | `25566` | Backend port, 1 to 65535. |
-| `protocol` | `777` | Fixed Java protocol number, `"client"` or `"auto"`. |
+| `protocol` | `778` | Fixed Java protocol number, `"client"` or `"auto"`. |
 | `forwarding` | required | `none`, `basalt`, `velocity`, `bungeecord`, `bungeeguard` or `safenet`. |
 | `secret` | `""` | Required for Velocity, BungeeGuard and SafeNet, 1 to 4096 bytes without NUL. Leave empty or omit for other schemes. |
 | `property-name` | `"safe_net_passphrase"` | SafeNet credential property. Only accepted for `safenet`. |
@@ -49,7 +49,7 @@ A missing forwarding choice fails validation rather than selecting a weak scheme
 
 ### Choosing a protocol
 
-- A number describes the backend's actual Java protocol. For example, `777` is 26.3, `776` is 26.2 and `770` is 1.21.5.
+- A number describes the backend's actual Java protocol. For example, `778` is 26.4, `777` is 26.3 and `770` is 1.21.5.
 - `"client"` means the backend accepts the player's protocol. Use it for a backend that performs its own translation.
 - `"auto"` follows the client for Basalt forwarding and selects the current native protocol for other schemes. It is not network discovery of a Paper server's version.
 
