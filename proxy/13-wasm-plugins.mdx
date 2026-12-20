@@ -37,8 +37,9 @@ For the complete build/check/pack workflow and toolchain management, see [Kiln](
 | [Kotlin](/docs/proxy/wasm-lang-kotlin) | Kotlin/Wasm, requiring WebAssembly GC support |
 | [C#](/docs/proxy/wasm-lang-csharp) | Managed C# sources compiled into a WASM module |
 | [Java](/docs/proxy/wasm-lang-java) | Java sources compiled to WASM, separate from jar adapters |
+| [Lua](/docs/proxy/wasm-lang-lua) | Scripts that run as they are, with no build step. Kiln checks and packs them instead of compiling |
 
-Start with [Quickstart](/docs/proxy/wasm-quickstart), then use the language page for toolchains and source layout. All languages use the same host API, and Kiln packages them as `.bppkg`. The runtime proposals each compiler emits still matter: Kotlin needs GC support and the Java WASM path is not accepted on FreeBSD's WAMR runtime.
+Start with [Quickstart](/docs/proxy/wasm-quickstart), then use the language page for toolchains and source layout. All languages use the same host API, and Kiln packages them as `.bppkg`. Lua is not compiled and is slower than the rest. The runtime proposals each compiler emits still matter: Kotlin needs GC support and the Java WASM path is not accepted on FreeBSD's WAMR runtime.
 
 ## Where plugins live
 
@@ -72,6 +73,7 @@ The operator controls the plugin host in `config/proxy.toml`:
 | `queue-size` | `256` | How many events can wait for the plugin thread (1 to 65536). A full queue drops the newest event. |
 | `packet-max-kib` | `256` | Packets larger than this go past plugin packet listeners untouched (1 to 2048). |
 | `packet-timeout-ms` | `25` | How long a packet listener may wait for the plugin thread, and how long it may run (1 to 1000). |
+| `lua-instructions-per-turn` | `250000` | Instructions a Lua script may run in one callback before it is stopped. Compiled plugins are not counted. |
 | `[plugins.allow]` | none | Per plugin id, what the operator allows beyond the sandbox. |
 
 ```toml

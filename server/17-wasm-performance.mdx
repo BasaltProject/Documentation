@@ -30,7 +30,7 @@ sat far above that. Speed comes from the compiler, which is why the server uses 
 
 This figure is for code written in a language that compiles to plain WebAssembly. A language that carries a garbage
 collector or a large runtime inside the module (Kotlin, C#, Java, Go) does the same work plus the collector's, and will
-not reach the C figure.
+not reach the C figure. Lua scripts are interpreted and sit far below it, so they suit glue and commands and not hot loops.
 
 ## The boundary
 

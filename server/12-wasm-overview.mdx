@@ -106,7 +106,7 @@ The API is split into areas. Each page covers one and is written to be read on i
 
 ## Choosing a language
 
-Every language below produces the same kind of module and uses the same API. The difference is what the module carries
+Every language below except Lua produces the same kind of module, and all of them use the same API. The difference is what the module carries
 inside it.
 
 | Language | Choose it when |
@@ -115,6 +115,7 @@ inside it.
 | [AssemblyScript](/docs/server/wasm-lang-assemblyscript) | You know TypeScript |
 | [Go](/docs/server/wasm-lang-go) (TinyGo) | You know Go |
 | [Kotlin](/docs/server/wasm-lang-kotlin), [C#](/docs/server/wasm-lang-csharp), [Java](/docs/server/wasm-lang-java) | You want your usual language and accept a larger module that carries its own runtime and garbage collector |
+| [Lua](/docs/server/wasm-lang-lua) | You want scripts with no build step and hot reload, and accept that they are slower. The only language Kiln does not compile: it checks and packs the scripts |
 
 You do not install any compiler by hand: Kiln finds one on the machine or downloads a pinned one the first time you
 build.

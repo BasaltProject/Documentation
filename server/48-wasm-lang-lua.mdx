@@ -1,0 +1,109 @@
+---
+title: Lua
+description: Write a Basalt plugin as Lua scripts that run as they are, with hot reload and no build step, at a cost in speed.
+group: Languages
+---
+
+Choose Lua when you want to edit a script and see it work without building anything. It is the one language here that is
+not compiled to WebAssembly: Kiln checks the syntax and packs the scripts, and the server runs them in a sandboxed Lua 5.5.
+It is slower than a compiled language, so use it for commands, menus, messages and glue, and a compiled language for the
+code that runs on every tick for every entity.
+
+Lua plugins call the same host functions as every other plugin. Nothing is written twice: the plugin ABI is the one
+definition, and `basalt.raw` exposes each of its imports under its own name. The `basalt` table on top of it is the
+idiomatic API, with players, events, worlds and entities as objects.
+
+## Project layout
+
+```bash
+kiln new greeter --lang lua
+```
+
+```
+greeter/
+  plugin.toml
+  main.lua
+  .luarc.json
+  resources/config.toml
+  resources/lang/en_us.toml
+```
+
+`plugin.toml` names the script with `main = "main.lua"`, as another language names its `.wasm`. Every `.lua` file is
+packed. `kiln build` and `kiln check` only report syntax errors with their file and line, and write the type definitions
+to `build/.kiln/sdk/lua` for the Lua language server, which `.luarc.json` already points to. `kiln pack` makes the
+`.bspkg`. You can also drop the folder into `plugins/` as it is and skip Kiln.
+
+## A first plugin
+
+```lua
+basalt.on("player.join", function(event)
+    local player = event.player
+    local visits = (player:get_data("visits", 0) or 0) + 1
+    player:set_data("visits", visits)
+    player:send("<green>Welcome <name>, visit <n>", { name = player.name, n = visits })
+end)
+
+basalt.command("greeter hello [times: int 1..5]", function(command)
+    for _ = 1, command:arg("times") or 1 do
+        command:reply("Hello, <name>", { name = command.sender })
+    end
+end)
+
+basalt.every(1200, function()
+    basalt.broadcast("<gray>Still here")
+end)
+```
+
+Handlers receive an event object. Reading a field is a property (`event.message`), changing one on a decided event is an
+assignment (`event.message = "..."`), and `event:cancel()` cancels it. A command handler gets the sender, the arguments
+and `command:reply`. Texts are MiniMessage, and the table after them fills `<name>` style placeholders.
+
+## The API
+
+| Area | What you have |
+|---|---|
+| Events | `basalt.on(name, [options], fn)` with `options.priority` (`lowest` to `highest`) |
+| Commands | `basalt.command(spec, [options], fn)`, `command.sender`, `command.player`, `command:arg(name)`, `command:reply` |
+| Tasks | `basalt.after(ticks, fn)`, `basalt.every(ticks, fn)`, `task:cancel()` |
+| Players | `basalt.player(name)`, `basalt.players()`, and on a player `name`, `uuid`, `health`, `send`, `action_bar`, `kick`, `teleport`, `effect`, `has_permission`, `get_data`, `set_data`, `inventory()`, `entity()`, `current_world()` |
+| Worlds | `basalt.world(name)`, `basalt.worlds()`, and on a world `block`, `set_block`, `fill`, `explode`, `sound`, `particle`, `spawn`, `entities` |
+| Entities | `basalt.entity(...)`, `basalt.entity_by_id(id)`, `entity:position()`, `rotation`, `teleport`, `remove`, `call` |
+| Inventories | `player:inventory()` with `get`, `set`, `add`, `count`, `clear` |
+| Storage | `basalt.config(key, default)`, `basalt.store.key`, `basalt.json`, `basalt.translate`, `basalt.permission` |
+
+A call that fails raises a Lua error with the name of the call and the reason, so `pcall` catches it. A permission your
+plugin was not granted is one of those errors, see [Plugin manifest](/docs/server/wasm-plugin-toml).
+
+For anything the table does not cover, `basalt.raw` has every import of the ABI. Each call returns the status first and
+then what it wrote, as the ABI areas describe them.
+
+## The sandbox
+
+A script sees the base library, `string`, `table`, `math`, `utf8`, `coroutine` and `require`, and nothing else: there is no
+`io`, no `os` and no way to load a native library. `require("greet")` reads `greet.lua` from the plugin's own package and
+cannot leave it. `print` goes to the plugin's log.
+
+Two limits apply to each turn, which is one callback:
+
+- **Instructions.** A script that runs past the budget is stopped and the error names the file and line. The budget is
+  `lua-instructions-per-turn` in `[plugins]` of `config/server.toml`, 250000 by default.
+- **Memory.** The plugin's own objects count against `memory-mb`, as for any plugin.
+
+A plugin that fails keeps the server running, as a WebAssembly plugin does.
+
+## Profiling
+
+While `/timings start` runs, the server samples where each Lua plugin was and the report shows that call tree under
+"Lua plugins", with the plugin listed as `lua`. Time per plugin is counted even when the profiler is off.
+
+## Hot reload
+
+`/plugins reload <id>` loads the scripts again without restarting the server. Edit `main.lua`, run the command and the new
+code is live. A plugin kept as a folder in `plugins/` reads your files directly.
+
+## Speed
+
+Lua is interpreted, and a script is slower than the same plugin in C, C++, Zig or Rust by a wide margin, see
+[Performance](/docs/server/wasm-performance). The work a call does inside the server runs at full speed, so a plugin that
+mostly asks the server to do things, such as setting blocks or sending messages, loses little. A plugin that loops over
+thousands of items on every tick should be compiled.
