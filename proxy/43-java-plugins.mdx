@@ -4,7 +4,7 @@ description: Load optional Java plugins through Stratum and the embedded Shim JV
 group: Other plugin runtimes
 ---
 
-The native Basalt Proxy plugin format is [WASM .bppkg](/docs/proxy/wasm-plugins). Existing BungeeCord and Velocity jars have a separate compatibility path: Stratum implements the platform APIs, and Basalt Shim executes their bytecode inside the proxy process. No external Java runtime is installed or launched.
+The native Basalt Proxy plugin format is [WASM .bppkg](/docs/proxy/plugins). Existing BungeeCord and Velocity jars have a separate compatibility path: Stratum implements the platform APIs, and Basalt Shim executes their bytecode inside the proxy process. No external Java runtime is installed or launched.
 
 These adapters are early. Test your actual plugin set; matching a platform descriptor does not mean every API or dependency a jar uses is compatible.
 
@@ -54,4 +54,4 @@ An embedded JVM still has Java runtime work and memory use. The absence of a hos
 
 Start with one jar and its declared dependencies. Read the first loader or linkage error rather than later failures caused by it. Check the detected platform, plugin descriptor, requested API classes, bytecode features and any native/JDK-specific dependencies. If a plugin relies on unsupported behaviour, changing forwarding mode will not fix it.
 
-When reporting an adapter problem, include the plugin version, selected platform, proxy build and first relevant stack trace, with secrets removed. If you are writing a new network plugin, start with the [WASM quickstart](/docs/proxy/wasm-plugins#quickstart).
+When reporting an adapter problem, include the plugin version, selected platform, proxy build and first relevant stack trace, with secrets removed. If you are writing a new network plugin, start with the [WASM quickstart](/docs/proxy/plugins#quickstart).

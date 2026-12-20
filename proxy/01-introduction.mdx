@@ -14,7 +14,7 @@ A backend can be vanilla, Paper, Spigot, Fabric or [Basalt Server](/docs/server/
 2. Define your servers and routes in [`servers.toml`](/docs/proxy/backends-and-routing).
 3. Configure [identity forwarding](/docs/proxy/forwarding) on both ends. Keep the proxy in online mode and backend ports private.
 4. Join through the proxy, then use `/server` to test changing backend.
-5. Add [permissions](/docs/proxy/groups-and-permissions), [presentation](/docs/proxy/interface) and [plugins](/docs/proxy/wasm-plugins) for your community.
+5. Add [permissions](/docs/proxy/groups-and-permissions), [presentation](/docs/proxy/interface) and [plugins](/docs/proxy/plugins) for your community.
 
 ## What belongs on the proxy
 
@@ -28,7 +28,7 @@ A backend can be vanilla, Paper, Spigot, Fabric or [Basalt Server](/docs/server/
 | [Antibot](/docs/proxy/antibot) | Origin reputation, attack detection, limbo checks, captchas and verified players |
 | [Remote administration](/docs/proxy/remote-api) | Authenticated HTTP reads and restricted send, kick and reload actions |
 | [Operations](/docs/proxy/operations) | Monitoring, resource limits, reload, updates, backups and troubleshooting |
-| [WASM plugins](/docs/proxy/wasm-plugins) | Network events, routing decisions, commands, client interaction and persistent data |
+| [WASM plugins](/docs/proxy/plugins) | Network events, routing decisions, commands, client interaction and persistent data |
 | [Java plugin adapters](/docs/proxy/java-plugins) | Optional BungeeCord and Velocity compatibility through Stratum and Shim |
 
 The proxy does not simulate worlds, mobs or blocks. Those remain the responsibility of each backend. Installing a proxy does not synchronise inventories or backend permission systems.
@@ -41,7 +41,7 @@ Bedrock support is built in and off by default. It includes NetherNet and RakNet
 
 ## Plugins
 
-The native API is WebAssembly. [Kiln](/docs/proxy/wasm-kiln) builds `.bppkg` packages with a manifest, module and resources. Plugins can react to player events, decide routing, add commands, draw interfaces and talk to backends. The plugin host is enabled by default; sensitive capabilities require an explicit operator grant.
+The native API is WebAssembly. [Kiln](/docs/proxy/kiln) builds `.bppkg` packages with a manifest, module and resources. Plugins can react to player events, decide routing, add commands, draw interfaces and talk to backends. The plugin host is enabled by default; sensitive capabilities require an explicit operator grant.
 
 Optional Java adapters run BungeeCord and Velocity plugin bytecode through the embedded Shim JVM. They are separate from forwarding and from BungeeCord plugin messages. They are early compatibility layers, so test the specific jars you need.
 

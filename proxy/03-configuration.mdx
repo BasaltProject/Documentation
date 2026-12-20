@@ -203,7 +203,7 @@ For delegation use Basalt forwarding, protocol `"client"` or `"auto"`, and enabl
 
 ### Plugins
 
-`[plugins]` controls the [plugin host](/docs/proxy/wasm-plugins).
+`[plugins]` controls the [plugin host](/docs/proxy/plugins).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -223,7 +223,7 @@ lobby_tools = ["commands", "network"]
 "example.jar" = "bungee"
 ```
 
-Changing plugin-host settings requires restart. Replacing packages and running `reload` restarts plugin instances. The manifest's `storage` and `players_data` capabilities do not require an operator grant; see [plugin.toml](/docs/proxy/wasm-plugin-toml).
+Changing plugin-host settings requires restart. Replacing packages and running `reload` restarts plugin instances. The manifest's `storage` and `players_data` capabilities do not require an operator grant; see [plugin.toml](/docs/proxy/plugin-toml).
 
 ## Packet limits
 

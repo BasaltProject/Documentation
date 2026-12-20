@@ -10,7 +10,7 @@ events and storage.
 - **Lua** is a script. You edit a text file and reload it with `/plugins reload <id>`. There is nothing to install and
   nothing to build, and the language is quick to learn.
 - **WebAssembly** is a compiled module, written in C++, Rust, Zig, Go, Kotlin and others and built with
-  [Kiln](/docs/server/wasm-kiln). It is the fast path, and the way to get the most out of the server.
+  [Kiln](/docs/server/kiln). It is the fast path, and the way to get the most out of the server.
 
 Think of Lua as the scripting language of the server and WebAssembly as its native extension language, the way a game
 engine pairs a scripting language with native code.
@@ -63,7 +63,7 @@ How to read it:
   range and not as a figure.
 
 These are one machine and one build, and the plugins are small. Measure your own plugin with `/timings start` and
-`/timings report`, which shows each plugin's time, and see [Performance](/docs/server/wasm-performance).
+`/timings report`, which shows each plugin's time, and see [Performance](/docs/server/plugin-performance).
 
 ## Limits that protect the tick
 

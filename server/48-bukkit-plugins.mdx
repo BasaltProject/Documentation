@@ -40,11 +40,11 @@ WebAssembly plugin and a Bukkit plugin see one world.
 
 | Bukkit | Basalt service |
 |---|---|
-| Events and `Listener` priorities | The Basalt event bus, the one [Events](/docs/server/wasm-events) describes; a priority maps to the equivalent one and `MONITOR` is an observer. An event nobody listens to costs nothing |
+| Events and `Listener` priorities | The Basalt event bus, the one [Events](/docs/server/plugin-events) describes; a priority maps to the equivalent one and `MONITOR` is an observer. An event nobody listens to costs nothing |
 | `World`, `Block`, `BlockData`, `Chunk` | The world services: sections, block entities, biomes |
 | `Entity`, `Player`, `Inventory` | The same entities and players |
-| Plugin messaging channels | The [plugin channels](/docs/server/wasm-packets#plugin-channels) |
-| Netty pipelines (PacketEvents) | The [packet service](/docs/server/wasm-packets) |
+| Plugin messaging channels | The [plugin channels](/docs/server/plugin-packets#plugin-channels) |
+| Netty pipelines (PacketEvents) | The [packet service](/docs/server/plugin-packets) |
 | Commands from `plugin.yml` | Server commands. The Bukkit permission of the command is its permission, and a command with none is open to everyone |
 
 Synchronous code runs on the tick thread. Bukkit's asynchronous tasks run on worker threads, and calls into the world made
@@ -73,7 +73,7 @@ the pending writes.
 
 | You want | Use |
 |---|---|
-| Maximum performance | [WebAssembly plugins](/docs/server/wasm-overview) |
+| Maximum performance | [WebAssembly plugins](/docs/server/plugins) |
 | Plugins that already exist | Bukkit and Paper jars |
 | Both | Both, side by side |
 

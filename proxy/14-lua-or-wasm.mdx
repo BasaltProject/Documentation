@@ -8,7 +8,7 @@ A Basalt Proxy plugin is a Lua script or a compiled WebAssembly module. Both use
 the same events, commands and storage.
 
 - **Lua** needs no toolchain and no build step. You edit the script and reload it.
-- **WebAssembly** is built with [Kiln](/docs/proxy/wasm-kiln) from C++, Rust, Zig, Go, Kotlin and others, and is the fast
+- **WebAssembly** is built with [Kiln](/docs/proxy/kiln) from C++, Rust, Zig, Go, Kotlin and others, and is the fast
   path.
 
 ## Which one to pick
@@ -30,4 +30,4 @@ delays the next callback, which is a reason to keep scripts that run on every pa
 
 A Lua callback that runs past its instruction budget is stopped and the error names the file and line. The budget is
 `lua-instructions-per-turn` in `[plugins]` of `proxy.toml`, 250000 by default. A failing plugin does not stop the proxy.
-See [Performance](/docs/proxy/wasm-performance).
+See [Performance](/docs/proxy/plugin-performance).
