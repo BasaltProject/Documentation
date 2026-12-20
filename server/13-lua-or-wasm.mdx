@@ -1,0 +1,72 @@
+---
+title: Lua or WebAssembly
+description: Which language to write a plugin in. Lua is the default for most plugins; WebAssembly is for code that computes a lot. With measured numbers.
+group: Plugin basics
+---
+
+A Basalt plugin is written in one of two ways, and both use the same API, the same capabilities and the same commands,
+events and storage.
+
+- **Lua** is a script. You edit a text file and reload it with `/plugins reload <id>`. There is nothing to install and
+  nothing to build, and the language is quick to learn.
+- **WebAssembly** is a compiled module, written in C++, Rust, Zig, Go, Kotlin and others and built with
+  [Kiln](/docs/server/wasm-kiln). It is the fast path, and the way to get the most out of the server.
+
+Think of Lua as the scripting language of the server and WebAssembly as its native extension language, the way a game
+engine pairs a scripting language with native code.
+
+## Which one to pick
+
+**Start with Lua.** Most plugins react to events, run commands, send messages, change blocks and keep a few numbers.
+That is work the server does, and a script only asks for it. The measurements below show Lua costs a fraction of a
+microsecond more per call there, which is not something a player or the tick will notice.
+
+**Move to WebAssembly when the plugin itself computes a lot**: large loops, building many strings, searching or
+transforming big collections, anything that keeps a script busy for milliseconds on every tick. Also pick it when you
+already work in a compiled language, or want to share code with a native library.
+
+| You want | Pick |
+|---|---|
+| A command, a welcome message, a menu, a small game mode | Lua |
+| To change a file and see it work at once | Lua |
+| No compiler or toolchain on your machine | Lua |
+| Work done for every entity or every block on every tick | WebAssembly |
+| Heavy arithmetic, parsing or text building inside the plugin | WebAssembly |
+| A language you already know, such as Rust or Kotlin | WebAssembly |
+
+You can change your mind later. Lua and WebAssembly plugins load side by side, and a plugin can move to WebAssembly
+one piece at a time because the API is the same.
+
+## What was measured
+
+The same seven jobs were written as a Lua plugin and as a C++ WebAssembly plugin (built with Kiln) and run as commands on
+a release build of the server on Linux x64, with one bot connected. Each number is the average time of one run of the
+command, taken from the server's own timings, over 20 to 50 runs. The whole run was done twice.
+
+| Job | Lua | WebAssembly | Lua is |
+|---|---|---|---|
+| 10000 plain calls into the server | 7.4 to 8.2 ms | 5.0 to 5.2 ms | 1.4 to 1.6 times slower |
+| An event handler body, 1000 times (find a player, read name and health) | 2.5 ms | 0.9 ms | 2.8 times |
+| 2000 block reads | 2.9 to 3.2 ms | 1.5 to 1.6 ms | 1.9 to 2.1 times |
+| 500 block changes | 1.1 ms | 0.6 ms | 1.7 times |
+| 200 chat replies with placeholders | 8.1 to 8.4 ms | 5.2 to 5.3 ms | 1.6 times |
+| 5000 strings built and joined | 2.7 to 2.9 ms | 0.34 ms | 8 to 9 times |
+| A loop of one million additions | 28 to 46 ms | 2.2 ms | 13 to 21 times |
+
+How to read it:
+
+- When the job is mostly calls into the server, Lua is about 1.5 to 3 times slower. One handler that makes three calls
+  costs about 2.5 microseconds in Lua, so a thousand of them in one tick use about 2.5 ms of the 50 ms the tick has.
+- When the script does the work itself, Lua is 8 to 20 times slower. A loop of a million steps takes most of a tick.
+  That is the case for WebAssembly.
+- The spread in the last row is real: Lua's time on pure arithmetic varied between the two runs, so treat the ratio as a
+  range and not as a figure.
+
+These are one machine and one build, and the plugins are small. Measure your own plugin with `/timings start` and
+`/timings report`, which shows each plugin's time, and see [Performance](/docs/server/wasm-performance).
+
+## Limits that protect the tick
+
+A Lua script that runs for too long in one callback is stopped, and the error names the file and line. The limit is
+`lua-instructions-per-turn` in `[plugins]` of `config/server.toml`, 250000 by default. A compiled plugin is cut by the
+server's watchdog instead. In both cases a failing plugin does not stop the server.

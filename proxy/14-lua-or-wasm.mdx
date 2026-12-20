@@ -1,0 +1,33 @@
+---
+title: Lua or WebAssembly
+description: Which language to write a proxy plugin in. Lua is the default for most plugins; WebAssembly is for code that computes a lot.
+group: Plugin basics
+---
+
+A Basalt Proxy plugin is a Lua script or a compiled WebAssembly module. Both use the same API, the same capabilities and
+the same events, commands and storage.
+
+- **Lua** needs no toolchain and no build step. You edit the script and reload it.
+- **WebAssembly** is built with [Kiln](/docs/proxy/wasm-kiln) from C++, Rust, Zig, Go, Kotlin and others, and is the fast
+  path.
+
+## Which one to pick
+
+**Start with Lua.** A proxy plugin mostly decides and forwards: it picks a backend, answers a ping, filters a login,
+sends a message. Those are calls into the proxy, and a script makes them at a cost of a fraction of a microsecond each
+more than a compiled plugin.
+
+**Use WebAssembly when the plugin does the work itself**: heavy arithmetic, building or parsing a lot of text, walking big
+collections on every event, or code you want to share with a native library. Also pick it when you already work in a
+compiled language.
+
+The numbers behind this were measured with server plugins, which use the same bridge: calls into the host are about
+1.5 to 3 times slower from Lua, and work done inside the script is 8 to 20 times slower. The table is in
+[Lua or WebAssembly](/docs/server/lua-or-wasm). The proxy plugin thread runs one callback at a time, so a slow script
+delays the next callback, which is a reason to keep scripts that run on every packet or ping short.
+
+## Limits
+
+A Lua callback that runs past its instruction budget is stopped and the error names the file and line. The budget is
+`lua-instructions-per-turn` in `[plugins]` of `proxy.toml`, 250000 by default. A failing plugin does not stop the proxy.
+See [Performance](/docs/proxy/wasm-performance).
