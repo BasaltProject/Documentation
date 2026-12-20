@@ -65,9 +65,11 @@ denies a login or a connection. Event names and fields are the ones in [Events](
 | Tasks | `basalt.after(ticks, fn)`, `basalt.every(ticks, fn)`, `task:cancel()`. A tick is 50 ms of wall time |
 | Players | `basalt.player(name)`, `basalt.players([server])`, and on a player `name`, `uuid`, `server`, `address`, `ping`, `send`, `title`, `action_bar`, `kick`, `connect`, `transfer`, `has_permission`, `get_data`, `set_data`, `bossbar`, `sidebar`, `tab_list` |
 | Network | `basalt.servers()`, `basalt.server_address(name)`, `basalt.count([server])`, `basalt.broadcast` |
+| Administration | `basalt.register_server(name, host, port, [like])`, `basalt.unregister_server`, `basalt.ping_server(name, fn)`, `basalt.run_console(line)`, `basalt.antibot.verify`, `ban`, `unban`, and on a player `chat` |
+| Plugin channels | `basalt.channels.register(name)`, `basalt.channels.on_message(filter, fn)`, and on a player `send_message(channel, data)` |
 | Storage | `basalt.config(key, default)`, `basalt.store.key`, `basalt.translate`, `basalt.permission` |
 
-Anything else is in `basalt.raw`. Calls that fail raise a Lua error with the name of the call and the reason, and `pcall`
+Anything the table does not cover is in `basalt.raw`. Calls that fail raise a Lua error with the name of the call and the reason, and `pcall`
 catches it.
 
 ## The sandbox
