@@ -14,6 +14,21 @@ languages use their own casing, see [The SDK](/docs/server/wasm-sdk). Blocks, ch
 None of the calls on this page needs a capability. The `worldgen` capability only guards creating and removing worlds
 and writing raw stored chunks, see [Creating and removing worlds](/docs/server/wasm-worlds#creating-and-removing-worlds).
 
+In Lua:
+
+```lua
+local world = basalt.world("world")
+
+local template = world:capture_structure(0, 60, 0, 8, 8, 8)
+if template then
+    basalt.structures.put("example:house", template)
+end
+
+basalt.structures.place("example:house", { world = "world", x = 100, y = 64, z = 100, rotation = 1 })
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

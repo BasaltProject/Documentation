@@ -76,6 +76,20 @@ A channel is `namespace:name`, 1 to 128 printable ASCII characters. A plugin can
 
 This plugin answers every message the client sends on `mynet:hello`:
 
+In Lua:
+
+```lua
+basalt.channels.register("arena:lobby")
+
+basalt.channels.on_message("arena:lobby", function(message)
+    basalt.log.info(message.player_name .. " sent a message on arena:lobby")
+end)
+
+basalt.antibot.verify("TrustedBot")
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

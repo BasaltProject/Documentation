@@ -18,6 +18,22 @@ Functions are written here as `area::function`, the C++ spelling. Other language
 A private sidebar that every player who joins is shown. The board belongs to the plugin, so `/scoreboard` and the
 operator's files never touch it.
 
+In Lua:
+
+```lua
+local board = basalt.scoreboard()
+board:objective("kills", { title = "<red>Kills" })
+board:display("sidebar", "kills")
+
+basalt.on("player.join", function(event)
+    local player = event.player
+    board:set_score(player.name, "kills", 0)
+    board:show(player)
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

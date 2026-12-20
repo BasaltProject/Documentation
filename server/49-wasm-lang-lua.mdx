@@ -69,12 +69,19 @@ and `command:reply`. Texts are MiniMessage, and the table after them fills the `
 | Worlds | `basalt.world(name)`, `basalt.worlds()`, and on a world `block`, `set_block`, `fill`, `explode`, `sound`, `particle`, `spawn`, `entities` |
 | Entities | `basalt.entity(...)`, `basalt.entity_by_id(id)`, `entity:position()`, `rotation`, `teleport`, `remove`, `call` |
 | Inventories | `player:inventory()` with `get`, `set`, `add`, `count`, `clear` |
+| Menus | `basalt.menu(title, rows)` with `menu:set(slot, item, options, on_click)` and `menu:open(player)`, `basalt.container_menu(spec)`, and on a player `form`, `dialog`, `window`, `merchant` |
+| Boss bars, holograms, NPCs | `basalt.bossbar(spec)`, `basalt.hologram(world, text, x, y, z)`, `basalt.npc(spec, on_click)`, and on a player `hud` |
+| Scoreboards | `basalt.scoreboard()` with `objective`, `display`, `set_score`, `score`, `team`, `join`, `show` |
+| Items and recipes | `basalt.recipes.add(id, definition)`, `has`, `remove`, `list`, `get`, `basalt.loot`, `basalt.trades`, and on a player `item_cooldown`, `learn_recipes` |
+| Packets | `basalt.channel(name, fn)`, `basalt.packets.listen(pattern, [options], fn)`, and on a player `send_channel`, `send_packet` |
+| Structures | `basalt.structures.list()`, `get`, `put`, `remove`, `place`, `scan`, and on a world `capture_structure` |
+| Services | `basalt.service.provide(name, handler)`, `basalt.service.call(name, args, on_answer)`, `has`, `list`; `basalt.server_call(operation, args)` runs the server control operations |
 | Storage | `basalt.config(key, default)`, `basalt.store.key`, `basalt.json`, `basalt.translate`, `basalt.permission` |
 
 A call that fails raises a Lua error with the name of the call and the reason, so `pcall` catches it. A permission your
 plugin was not granted is one of those errors, see [Plugin manifest](/docs/server/wasm-plugin-toml).
 
-For anything the table does not cover, `basalt.raw` has every import of the ABI. Each call returns the status first and
+For the few calls the table does not cover (noise, data fixing and the chunk and light bulk calls), `basalt.raw` has every import of the ABI. Each call returns the status first and
 then what it wrote, as the ABI areas describe them.
 
 ## The sandbox

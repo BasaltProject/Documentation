@@ -33,6 +33,26 @@ players_data = true
 services = ["bank.balance"]
 ```
 
+In Lua:
+
+```lua
+-- the provider lists "greeter:double" under [exports] services in plugin.toml
+basalt.service.provide("greeter:double", function(args, caller)
+    return args.value * 2
+end)
+
+-- any plugin
+basalt.service.call("greeter:double", { value = 21 }, function(ok, result)
+    if ok then
+        basalt.log.info("got " .. result)
+    else
+        basalt.log.warn("the service failed: " .. result)
+    end
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

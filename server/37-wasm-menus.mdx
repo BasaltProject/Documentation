@@ -17,6 +17,25 @@ fill yourself, a trade list, a sign editor, a form with text fields and a dialog
 | Text, toggles, sliders and choices | A [form](#forms) |
 | A dialog of your own design, or one the game ships | A [dialog](#dialogs) |
 
+In Lua:
+
+```lua
+local shop = basalt.menu("<dark_gray>Shop", 3)
+
+shop:set(13, "minecraft:diamond", { name = "<aqua>Gem", lore = { "<gray>100 coins", "<gray>Click to buy" } }, function(click)
+    click.player:send("<green>You picked the diamond.")
+end)
+
+basalt.command("shop", function(command)
+    local player = command.player
+    if player then
+        shop:open(player)
+    end
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

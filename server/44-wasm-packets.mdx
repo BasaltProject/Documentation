@@ -66,6 +66,23 @@ Inside the handler, three calls tell you what arrived:
 
 An echo that sends every message straight back:
 
+In Lua:
+
+```lua
+basalt.channel("arena:lobby", function(message)
+    local player = message.player
+    if player then
+        player:send_channel("arena:lobby", message.body)
+    end
+end)
+
+basalt.packets.listen("serverbound.chat", { observe = true }, function(packet)
+    basalt.log.info(packet.player.name .. " sent a chat packet")
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

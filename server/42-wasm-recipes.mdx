@@ -16,6 +16,21 @@ filled, and a call that answers a value fills a `values::Reply` that you read af
 page (every recipe id, every loot table, a big roll) need a larger one such as `Reply<8192>`. An answer that does not fit
 is `ERR_INVALID`. None of these calls needs a capability in `plugin.toml`.
 
+In Lua:
+
+```lua
+if not basalt.recipes.has("example:string_wool") then
+    basalt.recipes.add("example:string_wool", {
+        type = "minecraft:crafting_shaped",
+        pattern = { "##", "##" },
+        key = { ["#"] = "minecraft:string" },
+        result = { id = "minecraft:white_wool", count = 1 },
+    })
+end
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

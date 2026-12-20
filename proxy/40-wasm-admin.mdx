@@ -38,6 +38,26 @@ A call without its capability, or `console_run` without the grant, answers `ERR_
 
 An event backend that staff open and close from the console or in game. Opening it registers the backend with the same settings as `lobby` and pings it so the staff member sees whether it answers.
 
+In Lua:
+
+```lua
+basalt.register_server("arena-1", "10.0.0.5", 25566, "lobby")
+
+basalt.ping_server("arena-1", function(answer)
+    if answer then
+        basalt.log.info("arena-1 has " .. answer.online .. " players, " .. answer.latency .. " ms away")
+    else
+        basalt.log.warn("arena-1 did not answer")
+    end
+end)
+
+basalt.after(6000, function()
+    basalt.unregister_server("arena-1")
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

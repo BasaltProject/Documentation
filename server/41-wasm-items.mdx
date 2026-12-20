@@ -14,6 +14,23 @@ The calls live in the `items` area. Other languages use their own casing for the
 calls (`items::Inventory::of_player(player)`, `inventory.give(...)`), and the registry and enchantment calls are plain
 functions of the `items` namespace. None of these calls needs a capability in `plugin.toml`.
 
+In Lua:
+
+```lua
+basalt.command("ration", function(command)
+    local player = command.player
+    if not player then
+        return
+    end
+    local inventory = player:inventory()
+    inventory:add({ id = "minecraft:bread", count = 8 })
+    command:reply("You now carry {count} bread.", { count = inventory:count("minecraft:bread") })
+    inventory:release()
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 
