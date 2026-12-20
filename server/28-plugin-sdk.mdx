@@ -44,6 +44,7 @@ A proxy plugin uses a different root with the shared areas plus `hud`, `interact
 
 | Language | Server root | Example |
 |---|---|---|
+| Lua | nothing to import, the `basalt` global | `basalt.on` |
 | C | `<basalt/server.h>` or `<basalt/server/<area>.h>` | `#include <basalt/server/events.h>` |
 | C++ | `<basalt/server.hpp>` or `<basalt/server/<area>.hpp>` | `basalt::server::events::on` |
 | Zig | `@import("basalt_server")` | `basalt.events.on` |
@@ -107,6 +108,7 @@ everything:
 
 | Language | Entry point |
 |---|---|
+| Lua | the top level of `main.lua` |
 | C, C++ | `void plugin_init()` |
 | Zig | `pub fn init() void` in `src/main.zig` |
 | Rust | `pub fn init()` in `src/lib.rs` |
@@ -141,6 +143,15 @@ and the other languages grow one for you, for an answer of up to 1 MiB. Where an
 
 `log` writes a line to the server log under your plugin's name. It has one function per level: `log_debug`, `log_info`,
 `log_warn` and `log_error` in C++, with the same case rule everywhere. The levels are the ones of the server log.
+
+In Lua:
+
+```lua
+basalt.log.info("loaded 3 arenas")
+basalt.log.warn("config.toml has no arena-size, using 16")
+```
+
+In C++:
 
 ```cpp
 bs::log::log_info("loaded 3 arenas");

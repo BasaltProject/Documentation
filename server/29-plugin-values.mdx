@@ -34,6 +34,23 @@ An integer and a float are different kinds: `1` is not `1.0`. The page of each a
 The writer works on a buffer you provide, and its calls chain. Open a map or a list, add its contents and close it with
 `end`; before each entry of a map comes its `key`.
 
+In Lua:
+
+```lua
+-- Lua tables are the values: a table with keys is a map, a table with a sequence is a list
+local stack = {
+    id = "minecraft:diamond_sword",
+    count = 1,
+    name = "<gold>Blade of the Arena",
+    lore = { "<gray>Won in the arena" },
+}
+basalt.on("player.join", function(event)
+    event.player:inventory():add(stack)
+end)
+```
+
+In C++:
+
 ```cpp
 namespace bs = basalt::server;
 

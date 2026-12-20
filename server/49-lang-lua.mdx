@@ -76,12 +76,13 @@ and `command:reply`. Texts are MiniMessage, and the table after them fills the `
 | Packets | `basalt.channel(name, fn)`, `basalt.packets.listen(pattern, [options], fn)`, and on a player `send_channel`, `send_packet` |
 | Structures | `basalt.structures.list()`, `get`, `put`, `remove`, `place`, `scan`, and on a world `capture_structure` |
 | Services | `basalt.service.provide(name, handler)`, `basalt.service.call(name, args, on_answer)`, `has`, `list`; `basalt.server_call(operation, args)` runs the server control operations |
+| Server control | `basalt.settings` (`keys`, `get`, `set`), `basalt.tick` (`rate`, `frozen`, `step`, `sprint`, `pace`), `basalt.access` (`is_banned`, `is_operator`, `known`, `statistic`), `basalt.stopwatch`, `basalt.say(text, args, audience)`, `basalt.fill(text, player)`, `basalt.lookup_profile(name, fn)` |
 | Storage | `basalt.config(key, default)`, `basalt.store.key`, `basalt.json`, `basalt.translate`, `basalt.permission` |
 
 A call that fails raises a Lua error with the name of the call and the reason, so `pcall` catches it. A permission your
 plugin was not granted is one of those errors, see [Plugin manifest](/docs/server/plugin-toml).
 
-For the few calls the table does not cover (noise, data fixing and the chunk and light bulk calls), `basalt.raw` has every import of the ABI. Each call returns the status first and
+For the few calls the table does not cover (noise, data fixing, datapacks and the chunk and light bulk calls), `basalt.raw` has every import of the ABI. Each call returns the status first and
 then what it wrote, as the ABI areas describe them.
 
 ## The sandbox

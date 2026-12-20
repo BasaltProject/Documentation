@@ -8,6 +8,21 @@ This page is for plugins that talk to the whole server rather than to one player
 `/tick freeze` of their own, a ban check against the access lists, a data pack function scheduled from code. Running a
 console command from a plugin is on [Commands](/docs/server/plugin-commands) and is not repeated here.
 
+In Lua:
+
+```lua
+basalt.command("status", function(command)
+    local info = basalt.server_info()
+    command:reply("<gray>{online} of {max} players online", { online = info.online, max = info.max_players })
+    basalt.say("<yellow>Status checked", nil, { "players", "console" })
+
+    local pace = basalt.tick.pace()
+    command:reply("<gray>{tps} ticks per second", { tps = string.format("%.1f", pace.tps_1m) })
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

@@ -32,6 +32,16 @@ An integer and a float are different kinds: `1` is not `1.0`. The page of each a
 The writer works on a buffer you provide, and its calls chain. Open a map or a list, add its contents and close it with
 `end`; before each entry of a map comes its `key`.
 
+In Lua, tables are the values: a table with keys is a map and a table with a sequence is a list.
+
+```lua
+basalt.on("player.join", function(event)
+    event.player:bossbar("welcome", { text = "<gold>Welcome", progress = 1.0, color = "yellow" })
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 
