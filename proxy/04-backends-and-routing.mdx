@@ -127,7 +127,7 @@ timeout-ms = 1500
 
 ## Moving players
 
-Players with `basalt.command.server` can use `/server` and `/server <name>`. Staff with `basalt.command.send` can run `/send <player> <server>` or `/send all <server>`. A plugin can use the [player API](/docs/proxy/wasm-players#moving-a-player).
+Players with `basalt.command.server` can use `/server` and `/server <name>`. Staff with `basalt.command.send` can run `/send <player> <server>` or `/send all <server>`. A plugin can use the [player API](/docs/proxy/plugin-players#moving-a-player).
 
 A move is refused if the target does not exist, the player is not in play, the destination is current, another move is pending or the protocol pair is incompatible. Accepted preparation is not a guarantee that the destination will finish login. From 1.20.2, Java clients reconfigure in place; older clients receive a new join sequence.
 

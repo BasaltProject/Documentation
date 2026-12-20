@@ -1,0 +1,384 @@
+---
+title: Example plugins in Lua
+description: Three complete plugins you can read, copy and change: region protection, an Essentials style set of commands and a shop built from menus.
+group: Plugin basics
+---
+
+These are three whole plugins, each a single `main.lua`. They use only what [the Lua page](/docs/server/lang-lua) lists, they
+were run on a real server with a bot, and they are meant to be copied and changed rather than used as they are.
+
+Every one lives in its own folder under `plugins/`, next to a `plugin.toml`:
+
+```toml
+id = "regions"
+name = "regions"
+version = "0.1.0"
+api = 1
+abi = 1
+lang = "lua"
+main = "main.lua"
+
+[capabilities]
+players_data = true
+storage = true
+commands = true
+```
+
+Change the `id` and `name` to the folder name. The `commands` capability also needs the operator's grant in
+`[plugins.allow]` of `config/server.toml`, for example `regions = ["commands"]`. Check and package a folder with
+`kiln check` and `kiln pack`, or leave it as a folder and edit it while the server runs: `/plugins reload <id>` loads it again.
+
+## Region protection
+
+Players mark two corners with `/region pos1` and `/region pos2`, create a region with `/region create <name>`, and from then
+on only its owner, the members added with `/region add` and anyone with the `regions.bypass` permission can break or place
+blocks inside it. The regions are kept in the plugin's own data folder with `basalt.json`.
+
+What to take from it: `block.break` and `block.place` are cancellable events, so cancelling them is a single assignment
+(`event.cancelled = true`), and a listener with `priority = "high"` decides before the others. The block events name the
+player in `player_name`, which `basalt.player` turns back into a player.
+
+```lua
+local regions = basalt.json("regions") or {}
+local selections = {}
+
+local function save()
+    basalt.json("regions", regions)
+end
+
+local function floor_position(player)
+    return { math.floor(player.x), math.floor(player.y), math.floor(player.z) }
+end
+
+local function region_at(world, x, y, z)
+    for name, region in pairs(regions) do
+        local low, high = region.low, region.high
+        if region.world == world and x >= low[1] and x <= high[1] and y >= low[2] and y <= high[2]
+            and z >= low[3] and z <= high[3] then
+            return name, region
+        end
+    end
+end
+
+local function may_build(region, player)
+    if region.owner == player.name or player:has_permission("regions.bypass") then
+        return true
+    end
+    for _, member in ipairs(region.members) do
+        if member == player.name then
+            return true
+        end
+    end
+    return false
+end
+
+local function guard(event)
+    local _, region = region_at(event.world, event.x, event.y, event.z)
+    local player = basalt.player(event.player_name)
+    if region and player and not may_build(region, player) then
+        event.cancelled = true
+        player:action_bar("<red>This area belongs to {owner}.", { owner = region.owner })
+    end
+end
+
+basalt.on("block.break", { priority = "high" }, guard)
+basalt.on("block.place", { priority = "high" }, guard)
+
+local function select_corner(corner)
+    return function(command)
+        local player = command.player
+        if not player then
+            return command:reply("<red>Only players can select a corner.")
+        end
+        local chosen = selections[player.name] or {}
+        chosen[corner] = floor_position(player)
+        chosen.world = player.world
+        selections[player.name] = chosen
+        command:reply("<green>Corner {corner} set.", { corner = corner })
+    end
+end
+
+basalt.command("region pos1", select_corner(1))
+basalt.command("region pos2", select_corner(2))
+
+basalt.command("region create <name: word>", { permission = "regions.admin" }, function(command)
+    local player = command.player
+    local chosen = player and selections[player.name]
+    if not (chosen and chosen[1] and chosen[2]) then
+        return command:reply("<red>Select both corners first with /region pos1 and /region pos2.")
+    end
+    local name = command:arg("name")
+    if regions[name] then
+        return command:reply("<red>There is already a region called {name}.", { name = name })
+    end
+    local low, high = {}, {}
+    for axis = 1, 3 do
+        low[axis] = math.min(chosen[1][axis], chosen[2][axis])
+        high[axis] = math.max(chosen[1][axis], chosen[2][axis])
+    end
+    regions[name] = { world = chosen.world, low = low, high = high, owner = player.name, members = {} }
+    save()
+    command:reply("<green>Region {name} created.", { name = name })
+end)
+
+basalt.command("region remove <name: word>", { permission = "regions.admin" }, function(command)
+    local name = command:arg("name")
+    if not regions[name] then
+        return command:reply("<red>No region called {name}.", { name = name })
+    end
+    regions[name] = nil
+    save()
+    command:reply("<green>Region {name} removed.", { name = name })
+end)
+
+basalt.command("region add <name: word> <member: word>", { permission = "regions.admin" }, function(command)
+    local region = regions[command:arg("name")]
+    if not region then
+        return command:reply("<red>No such region.")
+    end
+    table.insert(region.members, command:arg("member"))
+    save()
+    command:reply("<green>{member} can now build there.", { member = command:arg("member") })
+end)
+
+basalt.command("region list", function(command)
+    local names = {}
+    for name in pairs(regions) do
+        names[#names + 1] = name
+    end
+    table.sort(names)
+    command:reply("<gray>Regions: {names}", { names = #names > 0 and table.concat(names, ", ") or "none" })
+end)
+```
+
+## Essentials style commands
+
+Homes (`/sethome`, `/home`, `/delhome`, `/homes`), a server spawn (`/setspawn`, `/spawn`), `/back` to the place before the
+last teleport or death, `/heal`, `/gm`, private messages with `/pm` and `/bc` to broadcast. Homes and the spawn are kept with
+`basalt.json`. The commands that change the server ask for a permission, the personal ones do not.
+
+What to take from it: `player.health` and `player.gamemode` are plain fields you assign, `player:teleport` takes the target
+world in its options, and a command that ends with a `text` argument takes the rest of the line. Names like `msg` and `tell`
+already belong to the server's own commands, so the example uses `/pm`.
+
+```lua
+local homes = basalt.json("homes") or {}
+local spawn = basalt.json("spawn")
+local last_place = {}
+
+local function save_homes()
+    basalt.json("homes", homes)
+end
+
+local function here(player)
+    return { world = player.world, x = player.x, y = player.y, z = player.z, yaw = player.yaw, pitch = player.pitch }
+end
+
+local function go(player, place)
+    last_place[player.uuid] = here(player)
+    player:teleport(place.x, place.y, place.z, { world = place.world, yaw = place.yaw, pitch = place.pitch })
+end
+
+basalt.command("sethome [name: word]", function(command)
+    local player = command.player
+    if not player then
+        return command:reply("<red>Only players have homes.")
+    end
+    local name = command:arg("name") or "home"
+    homes[player.uuid] = homes[player.uuid] or {}
+    homes[player.uuid][name] = here(player)
+    save_homes()
+    command:reply("<green>Home {name} set.", { name = name })
+end)
+
+basalt.command("home [name: word]", function(command)
+    local player = command.player
+    local name = command:arg("name") or "home"
+    local place = player and homes[player.uuid] and homes[player.uuid][name]
+    if not place then
+        return command:reply("<red>You have no home called {name}.", { name = name })
+    end
+    go(player, place)
+    command:reply("<green>Welcome home.")
+end)
+
+basalt.command("delhome <name: word>", function(command)
+    local player = command.player
+    local mine = player and homes[player.uuid]
+    if not (mine and mine[command:arg("name")]) then
+        return command:reply("<red>No such home.")
+    end
+    mine[command:arg("name")] = nil
+    save_homes()
+    command:reply("<green>Home removed.")
+end)
+
+basalt.command("homes", function(command)
+    local player = command.player
+    local names = {}
+    for name in pairs(player and homes[player.uuid] or {}) do
+        names[#names + 1] = name
+    end
+    table.sort(names)
+    command:reply("<gray>Homes: {names}", { names = #names > 0 and table.concat(names, ", ") or "none" })
+end)
+
+basalt.command("setspawn", { permission = "essentials.admin" }, function(command)
+    spawn = here(command.player)
+    basalt.json("spawn", spawn)
+    command:reply("<green>Spawn set.")
+end)
+
+basalt.command("spawn", function(command)
+    if not spawn then
+        return command:reply("<red>The spawn has not been set.")
+    end
+    go(command.player, spawn)
+end)
+
+basalt.command("back", function(command)
+    local place = last_place[command.player.uuid]
+    if not place then
+        return command:reply("<red>There is nowhere to go back to.")
+    end
+    go(command.player, place)
+end)
+
+basalt.on("player.death", function(event)
+    last_place[event.player.uuid] = here(event.player)
+end)
+
+basalt.command("heal", { permission = "essentials.heal" }, function(command)
+    command.player.health = 20
+    command:reply("<green>You feel better.")
+end)
+
+basalt.command("gm <mode: word>", { permission = "essentials.gamemode" }, function(command)
+    command.player.gamemode = command:arg("mode")
+    command:reply("<green>Game mode changed.")
+end)
+
+basalt.command("pm <target: word> <text: text>", function(command)
+    local target = basalt.player(command:arg("target"))
+    if not target then
+        return command:reply("<red>{name} is not online.", { name = command:arg("target") })
+    end
+    target:send("<gray>[{from} -> you] <white>{text}", { from = command.sender, text = command:arg("text") })
+    command:reply("<gray>[you -> {to}] <white>{text}", { to = target.name, text = command:arg("text") })
+end)
+
+basalt.command("bc <text: text>", { permission = "essentials.broadcast" }, function(command)
+    basalt.broadcast("<gold>[Broadcast] <white>{text}", { text = command:arg("text") })
+end)
+```
+
+## A shop with menus
+
+`/shop` opens a menu of categories and each category opens another menu of items, with a back button. Clicking an item buys it
+with coins. Coins are kept per player with `set_data`, `/balance` shows them, `/pay` sends them to another player and
+`/coins give` is for the operator.
+
+What to take from it: `basalt.menu` with `menu:set(slot, item, options, on_click)` is all a chest menu needs, a menu built
+once at load time is shared by every player, and the click handler receives the player who clicked. The shop is data: adding
+an item is one more line in the `categories` table.
+
+```lua
+local categories = {
+    { title = "Food", icon = "minecraft:bread", items = {
+        { id = "minecraft:bread", count = 16, price = 20 },
+        { id = "minecraft:cooked_beef", count = 16, price = 40 },
+        { id = "minecraft:golden_apple", count = 1, price = 120 },
+    } },
+    { title = "Tools", icon = "minecraft:iron_pickaxe", items = {
+        { id = "minecraft:iron_pickaxe", count = 1, price = 90 },
+        { id = "minecraft:iron_sword", count = 1, price = 80 },
+        { id = "minecraft:shield", count = 1, price = 60 },
+    } },
+    { title = "Blocks", icon = "minecraft:oak_planks", items = {
+        { id = "minecraft:oak_planks", count = 64, price = 30 },
+        { id = "minecraft:glass", count = 32, price = 25 },
+        { id = "minecraft:stone_bricks", count = 64, price = 50 },
+    } },
+}
+
+local function balance(player)
+    return tonumber(player:get_data("coins", "0")) or 0
+end
+
+local function set_balance(player, amount)
+    player:set_data("coins", tostring(amount))
+end
+
+local function buy(player, entry)
+    local coins = balance(player)
+    if coins < entry.price then
+        return player:send("<red>You need {price} coins and you have {coins}.", { price = entry.price, coins = coins })
+    end
+    local inventory = player:inventory()
+    local left = inventory:add({ id = entry.id, count = entry.count })
+    inventory:release()
+    if left > 0 then
+        return player:send("<red>Your inventory is full.")
+    end
+    set_balance(player, coins - entry.price)
+    player:send("<green>Bought {count} x {id} for {price} coins.", { count = entry.count, id = entry.id, price = entry.price })
+end
+
+local main = basalt.menu("<dark_gray>Shop", 3)
+
+for index, category in ipairs(categories) do
+    local menu = basalt.menu("<dark_gray>Shop: " .. category.title, 3)
+    for slot, entry in ipairs(category.items) do
+        menu:set(10 + (slot - 1) * 2, entry.id, {
+            name = "<white>" .. entry.count .. " x " .. entry.id:gsub("minecraft:", ""),
+            lore = { "<gold>" .. entry.price .. " coins", "<gray>Click to buy" },
+        }, function(click)
+            buy(click.player, entry)
+        end)
+    end
+    menu:set(22, "minecraft:arrow", { name = "<gray>Back" }, function(click)
+        main:open(click.player)
+    end)
+    main:set(9 + index * 2, category.icon, { name = "<yellow>" .. category.title, lore = { "<gray>Click to browse" } },
+        function(click)
+            menu:open(click.player)
+        end)
+end
+
+basalt.command("shop", function(command)
+    if command.player then
+        main:open(command.player)
+    end
+end)
+
+basalt.command("balance", function(command)
+    command:reply("<gold>You have {coins} coins.", { coins = balance(command.player) })
+end)
+
+basalt.command("pay <target: word> <amount: int 1..100000>", function(command)
+    local target = basalt.player(command:arg("target"))
+    local amount = command:arg("amount")
+    local player = command.player
+    if not target or balance(player) < amount then
+        return command:reply("<red>That payment cannot be made.")
+    end
+    set_balance(player, balance(player) - amount)
+    set_balance(target, balance(target) + amount)
+    target:send("<green>{from} paid you {amount} coins.", { from = player.name, amount = amount })
+    command:reply("<green>Paid {amount} coins.", { amount = amount })
+end)
+
+basalt.command("coins give <target: word> <amount: int 1..100000>", { permission = "shop.admin" }, function(command)
+    local target = basalt.player(command:arg("target"))
+    if target then
+        set_balance(target, balance(target) + command:arg("amount"))
+        command:reply("<green>Gave {amount} coins to {target}.", { amount = command:arg("amount"), target = target.name })
+    end
+end)
+```
+
+## Where to go from here
+
+These plugins keep their own data in files, which is fine for a small server. For more players, keep the values in
+[the plugin store](/docs/server/plugin-storage), and see [Lua or WebAssembly](/docs/server/lua-or-wasm) for when a plugin is
+better written in a compiled language.

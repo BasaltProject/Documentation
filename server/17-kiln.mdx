@@ -1,0 +1,239 @@
+---
+title: Kiln
+description: Install and update Kiln, create and package plugins, and manage compiler toolchains.
+group: Plugin basics
+---
+
+Kiln is the one tool a plugin author needs. It creates a project, builds it with the compiler of its language, checks the
+result against what the server accepts and packs it. It is a native executable with installers and a portable option.
+The server does not need Kiln or a compiler to load a finished plugin package.
+
+| Command | Does |
+|---|---|
+| `kiln new <id> [name] [--lang <language>]` | Creates a working plugin in a new folder named `<id>` |
+| `kiln build [plugin]` | Compiles the sources to `build/plugin.wasm` and checks the result |
+| `kiln check [plugin\|module.wasm]` | Verifies the manifest and the module without running anything |
+| `kiln pack [plugin]` | Checks, then writes the package into `build/` |
+| `kiln toolchain list\|install\|path\|clean` | Manages the compilers Kiln downloads |
+| `kiln update [--check]` | Installs a newer release, or checks without installing |
+| `kiln update --auto on\|off\|status` | Configures automatic updates |
+| `kiln --version` | Prints the version |
+
+`[plugin]` is the plugin folder and defaults to the current one. Every command that takes `--target server|proxy` works on
+a [proxy plugin](/docs/proxy/plugins) with `--target proxy`, or with `target = "proxy"` in `plugin.toml`.
+
+## Installation
+
+Download Kiln from the [releases page](https://github.com/BasaltProject/Kiln/releases). Installers start with
+`Kiln-Installer-`; portable executables start with `Kiln-`. Replace `<version>` with the release number and choose the
+CPU of the machine running Kiln, not the machine that will run your plugin.
+
+| Platform | Installer |
+|---|---|
+| Windows x64 | `Kiln-Installer-<version>-Windows-x64.msi` |
+| macOS Intel | `Kiln-Installer-<version>-macOS-x64.pkg` |
+| macOS Apple Silicon | `Kiln-Installer-<version>-macOS-arm64.pkg` |
+| Debian / Ubuntu | `Kiln-Installer-<version>-Linux-x64.deb` or `Linux-arm64.deb` |
+| Fedora / RPM distributions | `Kiln-Installer-<version>-Linux-x64.rpm` or `Linux-arm64.rpm` |
+| FreeBSD x64 | `Kiln-Installer-<version>-FreeBSD-x64.pkg` |
+
+The Windows MSI installs for the current user, adds Kiln to the user `PATH` and provides removal through Windows
+Settings. Reopen your terminal after installing. The macOS package installs in `/usr/local/bin`. Install Linux and
+FreeBSD packages with the system package manager. These Windows and macOS installers have no platform signing
+certificate or Apple notarization; the OS may show an unknown-publisher warning. Kiln's update signatures are separate.
+
+### User installation on Unix
+
+The `.sh` asset uses the same `Kiln-Installer-<version>-<platform>` name. It needs `curl` and `openssl`. Download and
+inspect the script, then run it with `sh` to install in `~/.local/bin`. Add that directory to your `PATH`.
+Use `--prefix /absolute/path` to choose another prefix and `--auto-update` to enable automatic updates at installation.
+The script verifies the release signature, checksum and executable version before installing. Use a separate prefix
+from a native package installation.
+
+### Portable executable
+
+Download the executable for your platform, compare its SHA-256 checksum with `SHA256SUMS`, and put it on your `PATH`
+as `kiln` (`kiln.exe` on Windows). On Unix, make it executable with `chmod +x kiln`. It does not need an installer.
+The `.msi`, `.pkg`, `.deb`, `.rpm` and `.sh` files are installers, not portable executables.
+
+Confirm the installation:
+
+```bash
+kiln --version
+```
+
+## Updating Kiln
+
+```bash
+kiln update --check
+kiln update
+```
+
+`--check` reports a newer stable release without installing it. Without that flag, a portable installation verifies
+and replaces its executable. An MSI installation starts the Windows upgrade after Kiln exits and prints the log
+location. A macOS package installation opens Installer, where you complete the upgrade and approve any required
+administrator access.
+
+For `.deb`, `.rpm`, FreeBSD packages and other package-manager installations, Kiln reports the release and its download
+page. Install the newer package through the same manager. Kiln does not overwrite package-owned files or add a
+package repository. This also applies to installations managed by tools such as Homebrew.
+
+### Automatic updates
+
+```bash
+kiln update --auto on
+kiln update --auto status
+kiln update --auto off
+```
+
+Automatic updates are off by default. When enabled, Kiln checks at most once every 24 hours after a successful
+`new`, `build`, `check`, `pack` or `toolchain` command. It applies a portable update or starts the native installer;
+system-managed Unix installations receive an update notice. There is no background service, and an update does not
+interrupt the command that triggered it. An update failure does not change that command's successful exit status.
+
+`--offline` and `--no-download` forbid manual update downloads and suppress automatic checks. Automatic checks also
+skip CI environments where `CI` is set, or when `KILN_NO_UPDATE=1` is set. These controls let you keep build jobs on a
+chosen version of Kiln and its bundled SDK.
+
+### Configuration and recovery
+
+`kiln update --auto status` prints the configuration path. The setting is `automatic = true` or `false` in
+`updates.toml`:
+
+| Platform | Configuration directory |
+|---|---|
+| Linux / FreeBSD | `$XDG_CONFIG_HOME/basalt/kiln`, or `~/.config/basalt/kiln` |
+| macOS | `~/Library/Application Support/basalt/kiln/config` |
+| Windows | `%LOCALAPPDATA%/basalt/kiln/config` |
+
+`KILN_CONFIG_HOME` overrides this directory. Update downloads and check timestamps use the same per-user cache selected
+by `KILN_HOME` or `--cache-dir` for toolchains.
+
+Kiln verifies the manifest against its bundled release public key, then checks the selected asset's SHA-256 digest.
+Portable updates check that the downloaded executable reports the expected version before replacing the current
+file. A portable installation named `kiln` keeps `kiln.previous` (`kiln.exe.previous` on Windows). To restore it, exit
+Kiln and replace the current executable with that previous file. For native installations, use the installer or
+package manager's downgrade procedure.
+
+## Create
+
+```bash
+kiln new greeter "Greeter" --lang rust
+```
+
+`--lang` is one of `c`, `cpp`, `zig`, `rust`, `assemblyscript`, `go`, `kotlin`, `csharp` or `java`, and defaults to C++.
+The project is a working plugin with an event, a command, a task, a menu, a config file and a language file, so you start
+from something that runs. Each language writes its own layout, see its page under
+[Languages](/docs/server/lang-cpp). The language is remembered as `lang` in `plugin.toml`, so later commands do not
+need `--lang` again.
+
+## Build
+
+```bash
+kiln build
+```
+
+```
+kiln: built build/plugin.wasm (5897 bytes, C++, 0.4 s)
+```
+
+Kiln compiles every source of the project into one module and writes it to `build/`. The SDK is part of Kiln and is
+unpacked into `build/.kiln/` on every build, so nothing is installed in your project and an update of Kiln updates the SDK
+with it. `-v` shows the compiler commands. When the build succeeds Kiln runs the same verification as `kiln check`.
+
+## Check
+
+`kiln check` is meant to catch, before a server does, the mistakes that make a plugin fail to load. For the manifest it
+checks that `id`, `version`, `api` and `abi` are present and valid, that `main` ends in `.wasm`, and that every entry of
+`[capabilities]` is a known name of the right type (`network` and `files` are lists of text, the others are `true` or
+`false`), with the same messages the server prints. For the built module
+it checks:
+
+- every function the module imports exists in the plugin API, is a function and has exactly the expected shape. A
+  misspelt name is reported by name;
+- the module exports its memory and the entry points the server calls, and does not import its memory;
+- it does not import from a host that does not exist (a toolchain that linked against the wrong target does this, and
+  Kiln says so);
+- for a server plugin, nothing from the proxy API, and the other way round for a proxy plugin;
+- the size limits: at most 16 MiB of module, 4096 initial memory pages and 2048 imports.
+
+```
+build/plugin.wasm: import basalt.player_sendd is not part of ABI 1
+1 problem(s)
+```
+
+A passing check prints `ok`. `kiln check some.wasm` verifies a module on its own.
+
+<x-docs.callout type="note" title="What check does not do">
+Kiln does not run your plugin. It proves the plugin can be loaded, not that it behaves: try it on a server.
+</x-docs.callout>
+
+## Pack
+
+```bash
+kiln pack
+```
+
+```
+Packed ./build/greeter-0.1.0.bspkg
+```
+
+`pack` verifies the plugin and writes `build/<id>-<version>.bspkg` (`.bppkg` for a proxy plugin): a zip holding
+`plugin.toml`, the module and every file under `resources/`. The layout is described in
+[Manifest and layout](/docs/server/plugin-toml#layout-of-a-package). Drop the file in `plugins/` and start the
+server.
+
+## Toolchains
+
+Kiln builds a plugin with the compiler of its language and never asks you to install one. For each language it looks for a
+suitable compiler already on the machine, and otherwise downloads a pinned one.
+
+1. **A compiler on your `PATH`** that can target WebAssembly. Kiln runs it to find out rather than trusting its name:
+   `clang` counts for C and C++ only when it can link WebAssembly with `lld`, `rustc` only when the `wasm32` standard
+   library is installed, and so on.
+2. **The pinned toolchain from the cache**, downloaded on first use, with its checksum verified.
+
+Downloads go into a per-user cache and never need administrator rights or touch anything else on the machine:
+
+| Platform | Cache |
+|---|---|
+| Linux | `$XDG_CACHE_HOME/basalt/kiln`, or `~/.cache/basalt/kiln` |
+| macOS | `~/Library/Caches/basalt/kiln` |
+| Windows | `%LOCALAPPDATA%\basalt\kiln\cache` |
+
+`KILN_HOME` or `--cache-dir <dir>` moves it. An interrupted download resumes where it stopped.
+
+| Language | Kiln uses | First build downloads (Linux x64) |
+|---|---|---|
+| C, C++ | `clang` on your machine, else Zig | Zig, about 55 MB |
+| Zig | Zig | about 55 MB |
+| Rust | `rustc` with the `wasm32` standard library, no Cargo | about 180 MB |
+| AssemblyScript | the AssemblyScript compiler on Node | Node and the compiler, about 80 MB |
+| Go | TinyGo with Go | about 245 MB |
+| Kotlin | Kotlin/Wasm with a JRE | about 140 MB |
+| C# | .NET 10 with NativeAOT-LLVM and the WASI SDK | about 400 MB, Linux x64 only |
+| Java | TeaVM and the Eclipse compiler, with Zig, on a JRE 17 or newer from your machine or downloaded | TeaVM, the Eclipse compiler, Zig and a JRE when there is none |
+
+```bash
+kiln toolchain list              # what is installed and what a download costs
+kiln toolchain install rust      # fetch a language's toolchain ahead of time
+kiln toolchain path zig          # where an installed toolchain lives
+kiln toolchain clean             # remove every downloaded toolchain
+```
+
+`--offline` refuses every download and fails with the exact `kiln toolchain install` command to run while you are online,
+which is what you want in a build that has no network. `--no-download` fails without touching the network but still uses
+a toolchain that is already in the cache.
+
+## Using Kiln in CI
+
+A build job needs nothing but the executable:
+
+```bash
+kiln toolchain install cpp
+kiln build
+kiln pack
+```
+
+Keep the cache folder between runs so the toolchain is not downloaded every time. Pin the Kiln release used by the
+job to control the SDK version; automatic update checks are suppressed when `CI` is set.

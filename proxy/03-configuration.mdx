@@ -203,7 +203,7 @@ For delegation use Basalt forwarding, protocol `"client"` or `"auto"`, and enabl
 
 ### Plugins
 
-`[plugins]` controls the [plugin host](/docs/proxy/wasm-plugins).
+`[plugins]` controls the [plugin host](/docs/proxy/plugins).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -211,6 +211,7 @@ For delegation use Basalt forwarding, protocol `"client"` or `"auto"`, and enabl
 | `queue-size` | `256` | Queued plugin events, 1..65536. Full queues drop new work. |
 | `packet-max-kib` | `256` | Largest packet exposed to listeners, 1..2048 KiB. |
 | `packet-timeout-ms` | `25` | Bounded packet-listener wait and callback budget, 1..1000 ms. |
+| `lua-instructions-per-turn` | `250000` | Instructions a Lua script may run in one callback before it is stopped, 1000 or more. |
 | `allow` | `{}` | Per-plugin grants of commands, network and packets. These must also be declared in the manifest. |
 | `java-platform` | `{}` | For jars with both descriptors, choose velocity or bungee by plugin id/name or jar filename. |
 
@@ -222,7 +223,7 @@ lobby_tools = ["commands", "network"]
 "example.jar" = "bungee"
 ```
 
-Changing plugin-host settings requires restart. Replacing packages and running `reload` restarts plugin instances. The manifest's `storage` and `players_data` capabilities do not require an operator grant; see [plugin.toml](/docs/proxy/wasm-plugin-toml).
+Changing plugin-host settings requires restart. Replacing packages and running `reload` restarts plugin instances. The manifest's `storage` and `players_data` capabilities do not require an operator grant; see [plugin.toml](/docs/proxy/plugin-toml).
 
 ## Packet limits
 
