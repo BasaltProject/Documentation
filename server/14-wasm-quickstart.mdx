@@ -1,12 +1,12 @@
 ---
 title: Quickstart
-description: Create, build, package and run a first plugin, from an empty folder to a message in game.
+description: Create, run and change a first plugin, from an empty folder to a message in game, in Lua, with the compiled version at the end.
 group: Plugin basics
 ---
 
-This page takes a plugin from nothing to a running server in six steps. It uses C++, but nothing here depends on it:
-`kiln new` has the same options for every [language](/docs/server/wasm-overview#choosing-a-language) and the commands
-after it are identical.
+This page takes a plugin from nothing to a running server. It uses Lua, which needs no compiler and reloads without a
+restart, and ends with the same plugin as a compiled WebAssembly module. [Lua or WebAssembly](/docs/server/lua-or-wasm)
+says which one to pick; the API, the manifest and the commands are the same for both.
 
 ## Get Kiln
 
@@ -18,29 +18,30 @@ options and [updating Kiln](/docs/server/wasm-kiln#updating-kiln).
 kiln --version
 ```
 
-You do not install a compiler. For each language Kiln uses one it finds on the machine and otherwise downloads a pinned
-toolchain into a per-user cache the first time you build, see [Kiln](/docs/server/wasm-kiln#toolchains).
+A Lua plugin does not need Kiln to run: a folder with `plugin.toml` and `main.lua` inside `plugins/` loads as it is. Kiln
+creates the project, checks the syntax of your scripts, writes the definitions your editor uses for completion and
+packages the plugin.
 
 ## Create the project
 
 ```bash
-kiln new greeter --lang cpp
+kiln new greeter
 ```
 
 ```
-Created greeter/ (C++)
+Created greeter/ (Lua)
 ```
 
-`--lang` is one of `c`, `cpp`, `zig`, `rust`, `assemblyscript`, `go`, `kotlin`, `csharp`, `java` or `lua`. The project holds the
-files every plugin has, plus the sources in the layout of the language:
+Lua is the default; `--lang` picks another [language](/docs/server/wasm-overview#choosing-a-language). The project holds:
 
 ```
 greeter/
   plugin.toml
-  src/main.cpp
+  main.lua
   resources/
     config.toml
     lang/en_us.toml
+  .luarc.json
   .gitignore
 ```
 
@@ -53,20 +54,110 @@ version = "0.1.0"
 authors = []
 api = 1
 abi = 1
-lang = "cpp"
-main = "plugin.wasm"
+lang = "lua"
+main = "main.lua"
 
 [capabilities]
 players_data = true
 ```
 
-`main` is the module Kiln produces, and `[capabilities]` lists what the plugin asks for beyond the sandbox. The starter
+`main` is the script the server runs, and `[capabilities]` lists what the plugin asks for beyond the sandbox. The starter
 plugin is a small coin shop that uses per-player data, which is why it asks for `players_data`. The plugin below does not
 need it, so you can delete that line.
 
 ## Write the plugin
 
-Replace `src/main.cpp` with a greeting on join and a `/hello` command:
+Replace `main.lua` with a greeting on join and a `/hello` command:
+
+```lua
+basalt.on("player.join", function(event)
+    local player = event.player
+    player:send("@welcome", { name = player.name })
+end)
+
+basalt.command("hello", function(command)
+    command:reply("@hello", { name = command.sender })
+end)
+
+basalt.log.info("greeter loaded")
+```
+
+And replace `resources/lang/en_us.toml` with the two messages it uses:
+
+```toml
+welcome = "<green>Welcome, <yellow>{name}</yellow>!"
+hello = "<gray>Hello, <white>{name}</white>."
+```
+
+- The script runs once when the plugin loads. It registers what the plugin wants to hear about.
+- `basalt.on("player.join", ...)` asks for a call whenever a player joins. The function receives the event, and
+  `event.player` is the player it is about.
+- `basalt.command("hello", ...)` adds `/hello`. A second argument can set the permission, and without one everybody may
+  run it, see [Commands](/docs/server/wasm-commands).
+- `"@welcome"` is not text to show: a text that starts with `@` is the key of a line in the plugin's language file, and
+  `{name}` is filled in from the table, see [Text](/docs/server/wasm-text).
+
+## Run it
+
+Copy the folder into the `plugins/` folder of the server and start the server, or run `/plugins load` on a server that is
+already up:
+
+```
+plugins/
+  greeter/
+    plugin.toml
+    main.lua
+    resources/
+```
+
+`/plugins` lists what is loaded:
+
+```
+1 plugin(s):
+  greeter 0.1.0 [Lua] 3 registration(s), folder ok
+```
+
+Join the server and the welcome line appears. Run `/hello` and the plugin answers.
+
+## Change it while the server runs
+
+Edit `main.lua`, save, and run:
+
+```
+/plugins reload greeter
+```
+
+The plugin is unloaded, which releases every listener, command and task it registered, and loaded again from the folder.
+If it fails to start, the command says why and leaves it unloaded. A script that has a syntax error is refused with the
+file and line.
+
+## Check and package
+
+```bash
+cd greeter
+kiln check
+kiln pack
+```
+
+```
+kiln: checked 1 script(s) (Lua, nothing to compile)
+ok
+Packed ./build/greeter-0.1.0.bspkg
+```
+
+`check` parses every script and reports each error with its file and line, and reads the manifest for what the server
+would refuse: a missing field or an unknown capability. `pack` makes a zip with `plugin.toml`, the scripts and everything
+under `resources/`. It is the only file you need to give to someone else; put it in `plugins/` instead of the folder.
+
+## The same plugin as WebAssembly
+
+When a plugin needs the speed of compiled code, write it in a compiled language. Kiln does not change:
+
+```bash
+kiln new greeter --lang cpp
+```
+
+The project has `src/main.cpp` instead of `main.lua`, and `main = "plugin.wasm"` in the manifest. Replace `src/main.cpp` with the same greeting and command:
 
 ```cpp
 #include <basalt/server.hpp>
@@ -103,68 +194,24 @@ welcome = "<green>Welcome, <yellow>{name}</yellow>!"
 hello = "<gray>Hello, <white>{name}</white>."
 ```
 
-- `plugin_init` runs once when the plugin loads. It only registers what the plugin wants to hear about.
-- `events::on("player.join", ...)` asks for a callback whenever a player joins. The callback receives a `ctx` that
-  answers questions about that event, here which player it is.
-- `commands::command("hello", "", hello)` adds `/hello`. The second argument is the permission, and an empty one means
-  everybody may run it, see [Commands](/docs/server/wasm-commands).
-- `"@welcome"` is not text to show: a text that starts with `@` is the key of a line in the plugin's language file, and
-  `{name}` is filled in from the arguments, see [Text](/docs/server/wasm-text).
-
-## Build and check
+Then build, check and package it:
 
 ```bash
-cd greeter
 kiln build
 kiln check
+kiln pack
 ```
 
 ```
 kiln: built build/plugin.wasm (2430 bytes, C++, 0.2 s)
 ok
-```
-
-`build` compiles the sources to `build/plugin.wasm`. `check` reads the manifest and the module without running it and
-reports what the server would refuse: a missing field, an unknown capability, a call to something that does not exist.
-`build` already runs the same checks, so run `check` on its own when you only changed the manifest.
-
-## Package it
-
-```bash
-kiln pack
-```
-
-```
 Packed ./build/greeter-0.1.0.bspkg
 ```
 
-The package is a zip with `plugin.toml`, the module and everything under `resources/`. It is the only file you need to
-give to someone else.
-
-## Run it
-
-Put the package in the `plugins/` folder of the server and start the server, or run `/plugins load` on a server that is
-already up:
-
-```
-plugins/
-  greeter-0.1.0.bspkg
-```
-
-`/plugins` lists what is loaded:
-
-```
-1 plugin(s):
-  greeter 0.1.0 [WASM] 2 registration(s) ok
-```
-
-Join the server and the welcome line appears. Run `/hello` and the plugin answers.
-
-<x-docs.callout type="tip" title="Changing a plugin while the server runs">
-After you build again, replace the package in `plugins/` and run `/plugins reload greeter`. The plugin is unloaded, which
-releases every listener, command and task it registered, and loaded again from disk. If it fails to start, the command
-says why and leaves it unloaded.
-</x-docs.callout>
+`build` compiles the sources to `build/plugin.wasm`. You do not install a compiler: Kiln uses one it finds on the machine
+and otherwise downloads a pinned toolchain into a per-user cache the first time you build, see
+[Kiln](/docs/server/wasm-kiln#toolchains). A compiled plugin loads from its `.bspkg`; after building again, replace the
+package in `plugins/` and run `/plugins reload greeter`.
 
 ## Where the files end up
 
@@ -176,8 +223,9 @@ without a new build. See [Manifest and layout](/docs/server/wasm-plugin-toml#dat
 
 | You want | Read |
 |---|---|
+| To choose between Lua and a compiled language | [Lua or WebAssembly](/docs/server/lua-or-wasm) |
 | To know how and when your code runs | [Execution model](/docs/server/wasm-execution-model) |
-| To see the API in your language | [The SDK](/docs/server/wasm-sdk) and the [language pages](/docs/server/wasm-lang-cpp) |
+| To see the API in your language | [The SDK](/docs/server/wasm-sdk) and the [language pages](/docs/server/wasm-lang-lua) |
 | To react to more than joins | [Events](/docs/server/wasm-events) |
 | To give a command arguments | [Commands](/docs/server/wasm-commands) |
 | To run code on a timer | [Tasks and time](/docs/server/wasm-tasks) |

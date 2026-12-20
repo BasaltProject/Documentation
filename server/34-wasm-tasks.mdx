@@ -11,6 +11,21 @@ starts the next step.
 
 Time is counted in ticks, 20 to a second at the default tick rate: 20 is one second and 1200 is a minute.
 
+In Lua:
+
+```lua
+basalt.after(100, function()
+    basalt.broadcast("<gray>Five seconds later.")
+end)
+
+local announce = basalt.every(1200, function()
+    basalt.broadcast("<gray>Remember to vote.")
+end)
+-- announce:cancel() stops it
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 
@@ -25,7 +40,7 @@ void plugin_init() {
 }
 ```
 
-Calls on this page are written in their C++ spelling, `tasks::every` for instance. Other languages use their own casing,
+Examples on this page are in Lua and in C++, and calls are written in their C++ spelling, `tasks::every` for instance. Other languages use their own casing,
 see [The SDK](/docs/server/wasm-sdk).
 
 ## Delayed and repeating tasks

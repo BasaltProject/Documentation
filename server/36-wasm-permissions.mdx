@@ -13,6 +13,22 @@ database or to switch commands off in one world.
 Function names are written as in C++ (`server::permission_has`). Other languages use their own casing, see
 [The SDK](/docs/server/wasm-sdk). None of these calls needs a capability.
 
+In Lua:
+
+```lua
+basalt.command("vault", { permission = "shop.vault" }, function(command)
+    command:reply("<gold>Opening the vault.")
+end)
+
+basalt.on("player.join", function(event)
+    if event.player:has_permission("shop.vip") then
+        event.player:send("<gold>Welcome back, VIP.")
+    end
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

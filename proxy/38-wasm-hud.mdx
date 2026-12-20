@@ -12,6 +12,19 @@ No capability is needed. Every call takes a player [handle](/docs/proxy/wasm-pla
 
 This plugin greets every player who joins with a tab list header and footer, a boss bar and a small sidebar.
 
+In Lua:
+
+```lua
+basalt.on("player.join", function(event)
+    local player = event.player
+    player:bossbar("welcome", { text = "<gold>Welcome to the network", progress = 1.0, color = "yellow" })
+    player:sidebar({ title = "<gold>Network", lines = { "<gray>Have fun" } })
+    player:tab_list({ header = "<gold>My network", footer = "<gray>basaltmc.org" })
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

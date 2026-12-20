@@ -59,6 +59,22 @@ In a callback, `permission_request` writes a map describing the question:
 
 Here is a provider that grants every `perks.*` node to players who have a `vip` flag in the plugin's player data, and stays silent for everything else, so the next provider decides:
 
+In Lua:
+
+```lua
+basalt.command("staffchat", { permission = "network.staff" }, function(command)
+    command:reply("<gold>Staff chat is on.")
+end)
+
+basalt.on("player.join", function(event)
+    if event.player:has_permission("network.staff") then
+        event.player:send("<gold>Welcome back, staff.")
+    end
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

@@ -13,6 +13,26 @@ server.
 
 A first decision, which sets the entry in the server list:
 
+In Lua:
+
+```lua
+basalt.on("player.join", function(event)
+    event.player:send("@welcome", { name = event.player.name })
+end)
+
+basalt.on("player.login", function(event)
+    if event.player_name == "Griefer" then
+        event:cancel("<red>You are not welcome here.")
+    end
+end)
+
+basalt.on("server.ping", function(event)
+    event.motd = "<gold>My network"
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

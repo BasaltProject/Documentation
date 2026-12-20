@@ -9,6 +9,22 @@ the server asks before it acts, and a plugin can answer no. Others are news abou
 server defines more than two hundred of them, every name and field can be listed at run time (see
 [Finding events and fields](#finding-events-and-fields)), and plugins can add events of their own.
 
+In Lua:
+
+```lua
+basalt.on("player.join", function(event)
+    event.player:send("@welcome", { name = event.player.name })
+end)
+
+basalt.on("player.chat", { priority = "high" }, function(event)
+    if event.message:find("spam", 1, true) then
+        event.cancelled = true
+    end
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 
@@ -26,7 +42,7 @@ void plugin_init() {
 }
 ```
 
-Calls on this page are written in their C++ spelling, `events::on` for instance. Other languages use their own casing,
+Examples on this page are in Lua and in C++, and calls are written in their C++ spelling, `events::on` for instance. Other languages use their own casing,
 see [The SDK](/docs/server/wasm-sdk).
 
 ## Listening

@@ -59,6 +59,20 @@ payout-period = 1200
 sparkles-price = 100
 ```
 
+In Lua:
+
+```lua
+local price = basalt.config("shop.price", 100)
+
+basalt.on("player.join", function(event)
+    local player = event.player
+    player:set_data("coins", player:get_data("coins", 0) + price)
+    basalt.store.joins = (basalt.store.joins or 0) + 1
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

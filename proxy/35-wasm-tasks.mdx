@@ -19,6 +19,21 @@ A negative delay or repeat period below 1 is invalid. A cancellation of an alrea
 
 ## A repeating task
 
+In Lua:
+
+```lua
+basalt.after(100, function()
+    basalt.broadcast("<gray>Five seconds later.")
+end)
+
+local announce = basalt.every(1200, function()
+    basalt.broadcast("<gray>Remember to vote.")
+end)
+-- announce:cancel() stops it
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

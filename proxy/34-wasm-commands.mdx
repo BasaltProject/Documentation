@@ -8,6 +8,21 @@ A proxy command is handled at the public connection rather than executed as a ba
 
 ## A complete command
 
+In Lua:
+
+```lua
+basalt.command("lobby [server: word]", function(command)
+    local player = command.player
+    if not player then
+        command:reply("<red>Only players can use this.")
+        return
+    end
+    player:connect(command:arg("server") or "lobby")
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

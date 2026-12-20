@@ -13,6 +13,18 @@ plugin answers.
 The calls live in the `entities` area. Other languages use their own casing for the same names, see
 [The SDK](/docs/server/wasm-sdk). These calls need no capability in `plugin.toml`.
 
+In Lua:
+
+```lua
+local world = basalt.world("world")
+local pig = world:spawn("minecraft:pig", 0.5, 160, 0.5)
+local x, y, z = pig:position()
+pig:teleport(x + 2, y, z)
+pig:remove()
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

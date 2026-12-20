@@ -26,6 +26,20 @@ storage = true
 
 ## Count joins
 
+In Lua:
+
+```lua
+local motd = basalt.config("motd", "My network")
+
+basalt.on("player.join", function(event)
+    local player = event.player
+    player:set_data("visits", (tonumber(player:get_data("visits", "0")) or 0) + 1)
+    basalt.store.joins = (basalt.store.joins or 0) + 1
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 

@@ -8,6 +8,28 @@ A plugin registers a command with the server's command dispatcher, so it shows u
 completion and in `/help` like any command that ships with the server. You describe the command in one line, the
 **spec**, and the server parses what the player types and hands your callback the arguments already checked.
 
+In Lua:
+
+```lua
+basalt.command("coins [target: word]", function(command)
+    local target = command:arg("target")
+    if target then
+        command:reply("<green>{name} has 12 coins.", { name = target })
+    else
+        command:reply("<green>You have 5 coins.")
+    end
+end)
+
+basalt.command("coins give <target: word> <amount: int 1..1000>", { permission = "shop.use" }, function(command)
+    command:reply("<green>Gave {amount} coins to {target}.", {
+        amount = command:arg("amount"),
+        target = command:arg("target"),
+    })
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 
@@ -42,7 +64,7 @@ void plugin_init() {
 }
 ```
 
-Calls on this page are written in their C++ spelling, `commands::command` for instance. Other languages use their own
+Examples on this page are in Lua and in C++, and calls are written in their C++ spelling, `commands::command` for instance. Other languages use their own
 casing, see [The SDK](/docs/server/wasm-sdk).
 
 ## The spec

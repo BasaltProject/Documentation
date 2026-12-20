@@ -35,7 +35,7 @@ with the scripts also works in `plugins/` as it is.
 ```lua
 basalt.on("player.join", function(event)
     local player = event.player
-    player:send("<green>Welcome to the network, <name>", { name = player.name })
+    player:send("<green>Welcome to the network, {name}", { name = player.name })
 end)
 
 basalt.on("player.server_pre_connect", function(event)

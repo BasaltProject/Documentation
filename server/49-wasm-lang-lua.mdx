@@ -40,12 +40,12 @@ basalt.on("player.join", function(event)
     local player = event.player
     local visits = (player:get_data("visits", 0) or 0) + 1
     player:set_data("visits", visits)
-    player:send("<green>Welcome <name>, visit <n>", { name = player.name, n = visits })
+    player:send("<green>Welcome {name}, visit {n}", { name = player.name, n = visits })
 end)
 
 basalt.command("greeter hello [times: int 1..5]", function(command)
     for _ = 1, command:arg("times") or 1 do
-        command:reply("Hello, <name>", { name = command.sender })
+        command:reply("Hello, {name}", { name = command.sender })
     end
 end)
 
@@ -56,7 +56,7 @@ end)
 
 Handlers receive an event object. Reading a field is a property (`event.message`), changing one on a decided event is an
 assignment (`event.message = "..."`), and `event:cancel()` cancels it. A command handler gets the sender, the arguments
-and `command:reply`. Texts are MiniMessage, and the table after them fills `<name>` style placeholders.
+and `command:reply`. Texts are MiniMessage, and the table after them fills the `{name}` placeholders.
 
 ## The API
 

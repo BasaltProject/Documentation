@@ -21,6 +21,18 @@ balance = "<gray>You have <gold>{amount}</gold> coins."
 title = "<dark_gray>Coin Shop"
 ```
 
+In Lua:
+
+```lua
+basalt.on("player.join", function(event)
+    local player = event.player
+    player:send("<green>Welcome, <yellow>{name}</yellow>!", { name = player.name })
+    player:send("@welcome", { name = player.name })
+end)
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

@@ -10,6 +10,19 @@ the SDK. The calls are written as `worlds::world_fill` and so on; other language
 [The SDK](/docs/server/wasm-sdk). Structure templates, noise and saved-data upgrades are on
 [Structures, noise and data fixing](/docs/server/wasm-structures).
 
+In Lua:
+
+```lua
+local world = basalt.world("world")
+
+if world:block(0, 150, 0) == "minecraft:air" then
+    world:set_block(0, 150, 0, "minecraft:gold_block")
+end
+world:fill({ 0, 151, 0 }, { 4, 153, 4 }, "minecraft:stone")
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

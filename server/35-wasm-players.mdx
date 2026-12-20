@@ -8,6 +8,23 @@ Almost everything a plugin does ends up at a player: a message, a sound, a telep
 finding the player, the few calls you use all the time, and the generic property and operation interface that reaches
 everything else about a player.
 
+In Lua:
+
+```lua
+local player = basalt.player("Notch")
+if player then
+    player:send("<green>Hello, {name}!", { name = player.name })
+    player:action_bar("<gold>Welcome back")
+    player:teleport(0, 80, 0)
+end
+
+for _, online in ipairs(basalt.players()) do
+    online:send("<gray>{count} players online.", { count = #basalt.players() })
+end
+```
+
+In C++:
+
 ```cpp
 #include <basalt/server.hpp>
 

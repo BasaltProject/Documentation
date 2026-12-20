@@ -8,6 +8,22 @@ A proxy plugin sees every player connected to the network and every backend behi
 handle, what you can read about a player, how to talk to a player, how to move one to another backend, and how to list
 the backends and the players on them.
 
+In Lua:
+
+```lua
+local player = basalt.player("Notch")
+if player then
+    player:send("<green>You are on {server}.", { server = player.server })
+    player:title("<gold>Hello", "<gray>Welcome back")
+end
+
+for _, online in ipairs(basalt.players("lobby")) do
+    online:action_bar("<gray>{count} players in the lobby.", { count = basalt.count("lobby") })
+end
+```
+
+In C++:
+
 ```cpp
 #include <basalt/proxy.hpp>
 
